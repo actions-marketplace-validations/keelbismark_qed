@@ -70,7 +70,15 @@ qed check
 
 ### 2. Передайте агенту правила
 
-Клонируйте этот репозиторий и запустите его установщик **из каталога своего проекта**. Пример для Cursor:
+Основной способ — запустите из каталога проекта:
+
+```text
+npx qed-standard init --harness <name> [--lite] [--global]
+```
+
+Например: `npx qed-standard init --harness cursor --lite`. Вместо `cursor` можно указать `claude`, `codex`, `copilot`, `roo` или другую [поддерживаемую среду](docs/harnesses.md). Флаг `--global` устанавливает файлы в профиль пользователя. Сначала проверьте текущие конфигурации: совпадающие файлы могут быть перезаписаны.
+
+В окружениях без npm/npx можно клонировать репозиторий и использовать установщики:
 
 ```bash
 git clone https://github.com/keelbismark/qed.git /path/to/qed
@@ -78,15 +86,9 @@ cd /path/to/your-project
 bash /path/to/qed/install.sh cursor
 ```
 
-На Windows используйте PowerShell:
-
 ```powershell
-git clone https://github.com/keelbismark/qed.git C:\tools\qed
-cd C:\path\to\your-project
 & C:\tools\qed\install.ps1 -Harness cursor
 ```
-
-Вместо `cursor` можно указать `claude`, `codex`, `copilot`, `roo` или другую [поддерживаемую среду](docs/harnesses.md). Сначала проверьте текущие конфигурации: установщик может перезаписать совпадающие файлы. Локальная установка действует на текущий проект, а `global` — на профиль пользователя.
 
 ### 3. Сделайте проверку привычкой
 
@@ -210,5 +212,5 @@ Q.E.D. опирается на наработки открытого сообщ�
 
 ---
 
-**Q.E.D.** — *Quod erat demonstrandum*, «что и требовалось доказать».  
+**Q.E.D.** — *Quod erat demonstrandum*, «что и требовалось доказать».
 [MIT](LICENSE) · Автор проекта — [KeelBismarck](https://github.com/keelbismark)

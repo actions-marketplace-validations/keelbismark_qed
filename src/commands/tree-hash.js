@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
+const { canonicalPath } = require("../paths");
 
 const RECEIPT = ".qed/receipt.json";
 
@@ -40,7 +41,7 @@ function addFile(hash, root, name) {
 }
 
 function treeHash(targetDir) {
-  const root = path.resolve(targetDir);
+  const root = canonicalPath(targetDir);
   const hash = crypto.createHash("sha256");
   const git = (args) => spawnSync("git", args, { cwd: root, encoding: "buffer", maxBuffer: 256 * 1024 * 1024 });
   const probe = git(["rev-parse", "--is-inside-work-tree"]);
@@ -59,11 +60,23 @@ function treeHash(targetDir) {
   const ref = git(["symbolic-ref", "--quiet", "HEAD"]);
   if (ref.status !== 0 && ref.status !== 1) throw new Error(`Unable to determine HEAD ref: ${(ref.stderr || "").toString().trim()}`);
   add(hash, "head-ref", ref.status === 0 ? ref.stdout : "detached");
-  const receiptPath = path.relative(probeRoot(root), path.join(root, RECEIPT)).replace(/\\/g, "/");
+  const receiptPath = path.posix.join(path.relative(probeRoot(root), root).replace(/\\/g, "/"), RECEIPT);
   const pathspec = ["--", ".", `:(exclude,top,literal)${receiptPath}`, `:(exclude,top,glob)${receiptPath}.tmp-*`];
   const index = git(["ls-files", "--stage", "-z", ...pathspec]);
   if (index.status !== 0) throw new Error(`git ls-files failed: ${(index.stderr || "").toString().trim()}`);
   add(hash, "index", index.stdout);
+  // Git may consider CRLF and LF equivalent; include exact tracked worktree bytes.
+  const tracked = git(["ls-files", "--cached", "-z", ...pathspec]);
+  if (tracked.status !== 0) throw new Error(`git ls-files failed: ${(tracked.stderr || "").toString().trim()}`);
+  const trackedNames = [...new Set(tracked.stdout.toString("utf8").split("\0").filter(Boolean))].sort();
+  for (const name of trackedNames) {
+    try { addFile(hash, root, name); }
+    catch (error) {
+      if (error.code === "ENOENT" || error.code === "ENOTDIR") add(hash, `missing:${name}`, "");
+      else if (error.code === "EISDIR") add(hash, `directory:${name}`, "");
+      else throw error;
+    }
+  }
   for (const args of [["diff"], ["diff", "--cached"]]) {
     const result = git([...args, "--no-ext-diff", "--no-color", "--binary", ...pathspec]);
     if (result.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${(result.stderr || "").toString().trim()}`);
@@ -79,7 +92,7 @@ function treeHash(targetDir) {
 function probeRoot(root) {
   const result = spawnSync("git", ["rev-parse", "--show-toplevel"], { cwd: root, encoding: "utf8" });
   if (result.status !== 0) throw new Error("Unable to determine git root");
-  return result.stdout.trim();
+  return canonicalPath(result.stdout.replace(/\r?\n$/, ""));
 }
 
 module.exports = { treeHash };

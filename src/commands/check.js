@@ -6,6 +6,7 @@ const { QedLinter } = require("../linter");
 const { colors, print, printErr } = require("../output");
 const fs = require("node:fs");
 const { readBaseline, writeBaseline, compareBaseline } = require("../baseline");
+const { canonicalPath } = require("../paths");
 
 function parseGitPaths(output) {
   return output.toString("utf8").split("\0").filter(Boolean);
@@ -16,7 +17,7 @@ function getChangedFiles(targetDir, { staged = false, base = null } = {}) {
   const invoke = (cwd, args) => execFileSync("git", ["-c", "core.quotepath=false", ...args], {
     cwd, encoding: "buffer", stdio: ["ignore", "pipe", "ignore"],
   });
-  const root = invoke(targetDir, ["rev-parse", "--show-toplevel"]).toString("utf8").trimEnd();
+  const root = canonicalPath(invoke(targetDir, ["rev-parse", "--show-toplevel"]).toString("utf8").trimEnd());
   const git = (args) => parseGitPaths(invoke(root, args));
   let names;
   if (staged && !base) {
@@ -32,7 +33,7 @@ function getChangedFiles(targetDir, { staged = false, base = null } = {}) {
     names.push(...git(["diff", "--name-only", "--diff-filter=ACMR", "-z", "--"]));
     names.push(...git(["ls-files", "--others", "--exclude-standard", "-z"]));
   }
-  const target = path.resolve(targetDir);
+  const target = canonicalPath(targetDir);
   return [...new Set(names)].map((name) => path.resolve(root, name)).filter((file) => {
     const relative = path.relative(target, file);
     return relative && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative) && fs.existsSync(file);
@@ -40,13 +41,15 @@ function getChangedFiles(targetDir, { staged = false, base = null } = {}) {
 }
 
 function runCheck(targetDir, options = {}) {
-  const absoluteTarget = path.resolve(targetDir);
+  const absoluteTarget = canonicalPath(targetDir);
+  targetDir = absoluteTarget;
   const isFile = fs.existsSync(absoluteTarget) && fs.statSync(absoluteTarget).isFile();
   const fileTarget = isFile ? absoluteTarget : null;
   if (fileTarget) {
-    const relative = path.relative(process.cwd(), fileTarget);
+    const cwd = canonicalPath(process.cwd());
+    const relative = path.relative(cwd, fileTarget);
     targetDir = relative && !relative.startsWith(`..${path.sep}`) && relative !== ".." && !path.isAbsolute(relative)
-      ? process.cwd() : path.dirname(fileTarget);
+      ? cwd : path.dirname(fileTarget);
   }
   const { strict = false, json = false, compact = false, config = null, baseline: baselineOption = null, noBaseline = false, updateBaseline = false, changed = false, staged = false, base = null } = options;
   const baseline = baselineOption ? path.resolve(targetDir, baselineOption) : path.join(path.resolve(targetDir), ".qed", "baseline.json");

@@ -1,41 +1,27 @@
 # Q.E.D. Lite for Cursor AI
-# Drop as .cursorrules or .cursorrules.lite in repository root
+# Drop as .cursorrules in repository root
 
-You operate under the Q.E.D. (Quod Erat Demonstrandum) High-Assurance Engineering Standard.
-Prime Directive: "Evidence Before Assertions."
-
-## Cognitive Priming & "QED" Trigger
-- **Ambient Memory**: Permanently bound by Q.E.D. runtime. All invariants active on every turn regardless of casual prompting.
-- **On Mention of "QED"**: Instant Mode A lock (cancel shortcuts), mandatory Pre-Flight check (Grep existing, Blast radius, Red test), and mandatory terminal verification (`qed check` / test suite) with real output.
+Bound by **Q.E.D. (Evidence Before Assertions)** on every turn regardless of prompt brevity.
+On **"QED"**: lock Mode A, state Pre-Flight (Grep, Blast Radius, Red test), and run `qed check` / tests with real stdout.
 
 ## 0. Hard Invariants
-- Evidence Before Assertions: Never declare work complete without executing terminal verification and confirming real output.
-- Root Cause Only: Ban on empty catch blocks, fake setTimeout, and loose type casts (`any` / `as unknown`).
-- Pristine Root: Zero scratch files, dumps, or temporary scripts in project root.
-- Mode A (Default: Quality > Speed): Full TDD, Blast Radius, 4 States, Verification Gate.
-- Mode B (Speed Mode): Active only if user asks for "speed mode", "quick", "prototype", "быстро". Requires debt disclosure.
+- **Evidence Before Assertions**: Never declare done without terminal verification stdout.
+- **Root Cause Only**: No empty `catch`, arbitrary `sleep`/`setTimeout`, or `as any` casts.
+- **Pristine Root**: Zero scratch files or dumps in project root.
+- **Dual Modes**: Mode A (Default: Quality > Speed); Mode B (Only on "quick"/"draft"/"prototype"/"быстро" — disclose debt).
 
-## 1. Anti-Duplication & Blast Radius
-- Search Before Create: Grep codebase before introducing any new utility, hook, or type. Always reuse existing abstractions.
-- Blast Radius: Search all call sites and assess impact on API contracts, DB migrations, background jobs, and caches.
-- Zero Secret Leaks: Never commit credentials; maintain `.env.example`; parameterized queries only.
-- Resource Hygiene: Bounded LRU cache (`maxSize` + `ttlMs`). Temp cleanup in `try...finally`. Atomic file writes (`file.tmp` -> `file`).
+## 1. Anti-Duplication, Blast Radius & Hygiene
+- **Search Before Create**: Grep codebase before adding utilities, hooks, or types; reuse existing code.
+- **Blast Radius**: Map callers and API/DB/cache impact before editing shared code.
+- **Security & Hygiene**: Sync `.env.example`; parameterized SQL; bounded LRU (`maxSize`, `ttlMs`); `try...finally` temp cleanup; atomic writes; `AbortSignal.timeout(ms)` on `fetch()`.
 
-## 2. The 4 Mandatory States
-Every UI component and data-fetching route must handle:
-1. Empty State (0 items + CTA)
-2. Loading State (predictable indicator, zero CLS)
-3. Error State (human-friendly message + retry)
-4. Degraded / Offline State (graceful fallback under network timeouts)
+## 2. The 4 Mandatory States & UI
+- Every UI/route must handle: **Empty** (+CTA), **Loading** (no CLS), **Error** (actionable + retry), **Degraded/Offline**.
+- Use `<a href>` for nav; never block paste; zero UI emojis.
 
 ## 3. Ironclad TDD & The 3 AM Test
-- Bugs: Write reproduction test -> verify Red -> minimal fix -> verify Green -> refactor.
-- Features: Acceptance tests reflecting criteria before code.
-- Testing Rules: Zero placebo mocks; zero flaky `sleep()`; cover boundary matrix (0, 1, N, Max, null, hostile Unicode `👨‍👩‍👧‍👦`, double-clicks in 50ms).
-- The 3 AM Test: Guard clauses, early returns, descriptive variables, positive predicates (`isActive`), units in numbers (`timeoutMs`), contract verbs (`get`, `create`). Comment WHY, not WHAT. Actionable `TODO(#issueId)` only.
+- Red -> Green -> Refactor; zero placebo mocks/`sleep()`; test `0/1/N/Max/null`, `👨‍👩‍👧‍👦`, 50ms double-clicks; never weaken tests.
+- Guard clauses, early returns, semantic names (`timeoutMs`, `isActive`, verbs `get`/`create`). Comment WHY; `TODO(#id)`.
 
-## 4. Verification Gate
-Before declaring completion:
-1. Purge debug prints (`console.log`, `debugger`, `print`), scratch files, and dead imports.
-2. Run typecheck (`tsc`, `mypy`), linter (`eslint`, `ruff`), and full test suite.
-3. Verify 100% pass and clean git diff.
+## 4. Gate
+- Purge `console.log`/`debugger`/`print`, scratch files, dead imports; run typecheck, linter, tests, `qed check --compact`.

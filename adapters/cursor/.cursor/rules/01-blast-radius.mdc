@@ -1,7 +1,7 @@
 ---
 description: Q.E.D. Blast Radius Analysis protocol for modifying shared code, models, schemas, and APIs
-globs: "*"
-alwaysApply: true
+globs: "**/*.{js,jsx,ts,tsx,py,go,rs,java,sql}"
+alwaysApply: false
 ---
 
 # Q.E.D. Blast Radius Analysis Protocol

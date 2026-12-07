@@ -8,6 +8,57 @@
       "type": "string",
       "description": "JSON Schema URI"
     },
+    "tier": {
+      "type": "string",
+      "enum": ["tier1-utility", "tier2-service", "tier3-platform"],
+      "description": "Detected Q.E.D. tier"
+    },
+    "stack": {
+      "type": "object",
+      "description": "Detected project stack metadata",
+      "properties": {
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "packageManager": { "type": ["string", "null"] },
+        "frameworks": { "type": "array", "items": { "type": "string" } },
+        "customRules": {
+          "type": "array",
+          "description": "Custom rule declarations associated with this stack",
+          "items": {
+            "type": "object",
+            "required": ["id", "pattern", "message"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9_-]*$" },
+              "pattern": { "type": "string", "minLength": 1 },
+              "message": { "type": "string", "minLength": 1 },
+              "flags": { "type": "string" },
+              "severity": { "type": "string", "enum": ["error", "warn", "off"] },
+              "extensions": { "type": "array", "items": { "type": "string", "pattern": "^\\.?[A-Za-z0-9_-]+$" } },
+              "matchRaw": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "customRules": {
+      "type": "array",
+      "description": "Custom rule declarations",
+      "items": {
+        "type": "object",
+        "required": ["id", "pattern", "message"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z][A-Z0-9_-]*$" },
+          "pattern": { "type": "string", "minLength": 1 },
+          "message": { "type": "string", "minLength": 1 },
+          "flags": { "type": "string" },
+          "severity": { "type": "string", "enum": ["error", "warn", "off"] },
+          "extensions": { "type": "array", "items": { "type": "string", "pattern": "^\\.?[A-Za-z0-9_-]+$" } },
+          "matchRaw": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
     "ignorePatterns": {
       "type": "array",
       "description": "Array of glob patterns or directory paths to exclude from linter scanning",
@@ -28,6 +79,13 @@
       "items": {
         "type": "string"
       }
+    },
+    "testCommand": {
+      "description": "Explicit test command (string or argv array) executed by 'qed test' before auto-detected runners",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+      ]
     },
     "scratchPatterns": {
       "type": "array",
@@ -62,7 +120,8 @@
         "QED009": { "type": "string", "enum": ["error", "warn", "off"], "description": "DIV_ONCLICK: Semantic <a> links instead of <div onClick>" },
         "QED010": { "type": "string", "enum": ["error", "warn", "off"], "description": "BLOCKED_PASTE: Ban on user-hostile onPaste.preventDefault()" },
         "QED011": { "type": "string", "enum": ["error", "warn", "off"], "description": "UI_EMOJI_SLOP: Ban on emoji salad in UI buttons and headers" },
-        "QED012": { "type": "string", "enum": ["error", "warn", "off"], "description": "DDL_UNSAFE: Non-blocking DDL (CREATE INDEX CONCURRENTLY)" }
+        "QED012": { "type": "string", "enum": ["error", "warn", "off"], "description": "DDL_UNSAFE: Non-blocking DDL (CREATE INDEX CONCURRENTLY)" },
+        "QED013": { "type": "string", "enum": ["error", "warn", "off"], "description": "DUPLICATE_HELPER: Reuse existing atlas helpers instead of duplicating utility functions" }
       }
     }
   }

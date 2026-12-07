@@ -1,6 +1,6 @@
 ---
 description: Q.E.D. The 3 AM Test - Code readability, clean comments, guard clauses, and AI anti-slop
-globs: "*"
+globs: "**/*.{js,jsx,ts,tsx,py,go,rs,java}"
 alwaysApply: false
 ---
 

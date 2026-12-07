@@ -1,7 +1,7 @@
 ---
 description: Q.E.D. Documentation, Visual Ergonomics and Anti-Slop Standard
-globs: "*"
-alwaysApply: true
+globs: "**/*.{md,mdx,svg,tsx,jsx,vue,svelte,html}"
+alwaysApply: false
 ---
 
 # Documentation & Visual Ergonomics Standard (Q.E.D.)

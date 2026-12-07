@@ -85,13 +85,12 @@ node bin/qed-engine.js tokens
 Target: /workspace/project
 
 Discovered Instruction Files:
-  - .cursor/rules/00-constitution.mdc        312 tokens (1248 chars)
-  - CLAUDE.md                                420 tokens (1680 chars)
+  - .cursor/rules/00-constitution.mdc        379 tokens (1515 chars)
 
 ----------------------------------------------------------
-Per-Turn Rule Tax:      732 tokens
-20-Turn Session Tax:    14,640 tokens
-Context Efficiency:     EXCELLENT (<1000 tokens)
+Per-Turn Rule Tax:      379 tokens
+20-Turn Session Tax:    7,580 tokens
+Context Efficiency:     EXCELLENT (<=500 tokens)
 ----------------------------------------------------------
 ```
 

@@ -16,6 +16,7 @@ if "%~1"=="" (
 
 setlocal
 set "HOOK_DIR=%~dp0"
+if /I "%~1"=="runtime-check" goto runtime_check
 set "BASH_EXE="
 
 REM Git for Windows in its standard system-wide locations
@@ -33,6 +34,16 @@ if not defined BASH_EXE exit /b 0
 
 "%BASH_EXE%" "%HOOK_DIR%%~1" %2 %3 %4 %5 %6 %7 %8 %9
 exit /b %ERRORLEVEL%
+
+:runtime_check
+where node >nul 2>&1
+if errorlevel 1 goto runtime_no_node
+node "%HOOK_DIR%runtime-check.cjs" %2 %3 %4 %5 %6 %7 %8 %9
+exit /b %ERRORLEVEL%
+
+:runtime_no_node
+>&2 echo Q.E.D.: Node.js is unavailable; runtime check skipped.
+exit /b 0
 CMDBLOCK
 
 # Unix: run the named script directly

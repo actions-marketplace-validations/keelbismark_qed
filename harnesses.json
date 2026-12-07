@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 2,
+  "aliases": {
+    "gemini-cli": "gemini",
+    "claude-code": "claude",
+    "roo-code": "roo",
+    "github-copilot": "copilot",
+    "dsh": "deepseek",
+    "deepseek-harness": "deepseek",
+    "kimi-code": "kimi",
+    "hermes-agent": "hermes",
+    "devin-cli": "devin",
+    "factory-droid": "droid",
+    "grok-build": "grok",
+    "qwen-code": "qwen",
+    "codex-cli": "codex",
+    "codex-app": "codex"
+  },
+  "canonical": {
+    "skills": {
+      "source": "core/skills",
+      "names": [
+        "using-qed",
+        "qed-debug",
+        "systematic-debugging",
+        "qed-reconnaissance",
+        "qed-blast-radius",
+        "qed-verify",
+        "qed-boost",
+        "qed-review"
+      ],
+      "targets": [
+        "plugins/qed/skills",
+        "adapters/claude-code/.claude/skills",
+        "adapters/claude-code/skills",
+        "adapters/antigravity/skills"
+      ]
+    },
+    "hooks": {
+      "source": "core/hooks",
+      "names": [
+        "hooks.json",
+        "run-hook.cmd",
+        "session-start",
+        "runtime-check",
+        "runtime-check.cjs"
+      ],
+      "targets": [
+        "plugins/qed/hooks",
+        "adapters/claude-code/hooks",
+        "adapters/antigravity/hooks"
+      ]
+    }
+  },
+  "versionedManifests": [
+    "plugins/qed/plugin.json",
+    "adapters/antigravity/.antigravity-plugin/plugin.json",
+    "adapters/claude-code/.claude-plugin/plugin.json",
+    "adapters/cursor/.cursor-plugin/plugin.json",
+    "adapters/codex/.codex-plugin/plugin.json",
+    "adapters/kimi/.kimi-plugin/plugin.json",
+    "adapters/devin/.devin-plugin/plugin.json",
+    "adapters/grok/.grok-plugin/plugin.json",
+    "adapters/muse/.muse-plugin/plugin.json",
+    "adapters/hermes/.hermes-plugin/plugin.yaml",
+    "adapters/gemini/gemini-extension.json",
+    "adapters/pi/package.json"
+  ],
+  "runtimeAdapters": [
+    {
+      "source": "core/runtime/opencode.js",
+      "target": "adapters/opencode/.opencode/plugins/qed.js"
+    },
+    {
+      "source": "core/runtime/pi.ts",
+      "target": "adapters/pi/.pi/extensions/qed.ts"
+    },
+    {
+      "source": "core/runtime/hermes.py",
+      "target": "adapters/hermes/.hermes-plugin/__init__.py"
+    }
+  ],
+  "harnesses": [
+    {
+      "id": "antigravity",
+      "name": "Google Antigravity",
+      "tier": 1,
+      "integration": "deep",
+      "local": { "full": [{"src":"adapters/antigravity/GEMINI.md","dest":"GEMINI.md"},{"src":"adapters/antigravity/.antigravity-plugin/plugin.json","dest":".antigravity-plugin/plugin.json"},{"src":"adapters/antigravity/skills/using-qed/SKILL.md","dest":".gemini/skills/using-qed/SKILL.md"},{"src":"adapters/antigravity/skills/qed-debug/SKILL.md","dest":".gemini/skills/qed-debug/SKILL.md"},{"src":"adapters/antigravity/skills/systematic-debugging/SKILL.md","dest":".gemini/skills/systematic-debugging/SKILL.md"},{"src":"adapters/antigravity/skills/qed-reconnaissance/SKILL.md","dest":".gemini/skills/qed-reconnaissance/SKILL.md"},{"src":"adapters/antigravity/skills/qed-blast-radius/SKILL.md","dest":".gemini/skills/qed-blast-radius/SKILL.md"},{"src":"adapters/antigravity/skills/qed-verify/SKILL.md","dest":".gemini/skills/qed-verify/SKILL.md"},{"src":"adapters/antigravity/skills/qed-boost/SKILL.md","dest":".gemini/skills/qed-boost/SKILL.md"},{"src":"adapters/antigravity/skills/qed-review/SKILL.md","dest":".gemini/skills/qed-review/SKILL.md"}], "lite": [{"src":"adapters/antigravity/GEMINI.lite.md","dest":"GEMINI.md"},{"src":"adapters/antigravity/.antigravity-plugin/plugin.json","dest":".antigravity-plugin/plugin.json"}] },
+      "global": { "full": [{"src":"adapters/antigravity/GEMINI.md","dest":".gemini/config/GEMINI.md"},{"src":"adapters/antigravity/.antigravity-plugin/plugin.json","dest":".gemini/config/plugins/qed/plugin.json"},{"src":"adapters/antigravity/hooks/hooks.json","dest":".gemini/config/plugins/qed/hooks/hooks.json"},{"src":"adapters/antigravity/hooks/run-hook.cmd","dest":".gemini/config/plugins/qed/hooks/run-hook.cmd"},{"src":"adapters/antigravity/hooks/session-start","dest":".gemini/config/plugins/qed/hooks/session-start"},{"src":"adapters/antigravity/skills/using-qed/SKILL.md","dest":".gemini/config/skills/using-qed/SKILL.md"},{"src":"adapters/antigravity/skills/qed-debug/SKILL.md","dest":".gemini/config/skills/qed-debug/SKILL.md"},{"src":"adapters/antigravity/skills/systematic-debugging/SKILL.md","dest":".gemini/config/skills/systematic-debugging/SKILL.md"},{"src":"adapters/antigravity/skills/qed-reconnaissance/SKILL.md","dest":".gemini/config/skills/qed-reconnaissance/SKILL.md"},{"src":"adapters/antigravity/skills/qed-blast-radius/SKILL.md","dest":".gemini/config/skills/qed-blast-radius/SKILL.md"},{"src":"adapters/antigravity/skills/qed-verify/SKILL.md","dest":".gemini/config/skills/qed-verify/SKILL.md"},{"src":"adapters/antigravity/skills/qed-boost/SKILL.md","dest":".gemini/config/skills/qed-boost/SKILL.md"},{"src":"adapters/antigravity/skills/qed-review/SKILL.md","dest":".gemini/config/skills/qed-review/SKILL.md"}], "lite": [{"src":"adapters/antigravity/GEMINI.lite.md","dest":".gemini/config/GEMINI.md"}] }
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini CLI",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/gemini/GEMINI.md","dest":"GEMINI.md"},{"src":"adapters/gemini/gemini-extension.json","dest":"gemini-extension.json"}], "lite": [{"src":"adapters/gemini/GEMINI.lite.md","dest":"GEMINI.md"},{"src":"adapters/gemini/gemini-extension.json","dest":"gemini-extension.json"}] },
+      "global": { "full": [{"src":"adapters/gemini/GEMINI.md","dest":".gemini/GEMINI.md"},{"src":"adapters/gemini/gemini-extension.json","dest":".gemini/gemini-extension.json"}], "lite": [{"src":"adapters/gemini/GEMINI.lite.md","dest":".gemini/GEMINI.md"},{"src":"adapters/gemini/gemini-extension.json","dest":".gemini/gemini-extension.json"}] }
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor IDE",
+      "tier": 1,
+      "integration": "deep",
+      "local": { "full": [{"src":"adapters/cursor/.cursorrules","dest":".cursorrules"},{"src":"adapters/cursor/.cursor-plugin/plugin.json","dest":".cursor-plugin/plugin.json"},{"src":"adapters/cursor/.cursor/rules/00-constitution.mdc","dest":".cursor/rules/00-constitution.mdc"},{"src":"adapters/cursor/.cursor/rules/01-blast-radius.mdc","dest":".cursor/rules/01-blast-radius.mdc"},{"src":"adapters/cursor/.cursor/rules/02-anti-duplication.mdc","dest":".cursor/rules/02-anti-duplication.mdc"},{"src":"adapters/cursor/.cursor/rules/03-tdd-discipline.mdc","dest":".cursor/rules/03-tdd-discipline.mdc"},{"src":"adapters/cursor/.cursor/rules/04-three-am-readability.mdc","dest":".cursor/rules/04-three-am-readability.mdc"},{"src":"adapters/cursor/.cursor/rules/05-verification-gate.mdc","dest":".cursor/rules/05-verification-gate.mdc"},{"src":"adapters/cursor/.cursor/rules/06-documentation-and-visuals.mdc","dest":".cursor/rules/06-documentation-and-visuals.mdc"},{"src":"adapters/cursor/.cursor/rules/07-context-economics.mdc","dest":".cursor/rules/07-context-economics.mdc"},{"src":"adapters/cursor/.cursor/rules/08-security.mdc","dest":".cursor/rules/08-security.mdc"},{"src":"adapters/cursor/.cursor/rules/09-database-migrations.mdc","dest":".cursor/rules/09-database-migrations.mdc"}], "lite": [{"src":"adapters/cursor/.cursor-plugin/plugin.json","dest":".cursor-plugin/plugin.json"},{"src":"adapters/cursor/.cursor/rules/00-constitution.lite.mdc","dest":".cursor/rules/00-constitution.mdc"}] },
+      "global": { "full": [{"src":"adapters/cursor/.cursorrules","dest":".cursorrules"},{"src":"adapters/cursor/.cursor/rules/00-constitution.mdc","dest":".cursor/rules/00-constitution.mdc"},{"src":"adapters/cursor/.cursor/rules/01-blast-radius.mdc","dest":".cursor/rules/01-blast-radius.mdc"},{"src":"adapters/cursor/.cursor/rules/02-anti-duplication.mdc","dest":".cursor/rules/02-anti-duplication.mdc"},{"src":"adapters/cursor/.cursor/rules/03-tdd-discipline.mdc","dest":".cursor/rules/03-tdd-discipline.mdc"},{"src":"adapters/cursor/.cursor/rules/04-three-am-readability.mdc","dest":".cursor/rules/04-three-am-readability.mdc"},{"src":"adapters/cursor/.cursor/rules/05-verification-gate.mdc","dest":".cursor/rules/05-verification-gate.mdc"},{"src":"adapters/cursor/.cursor/rules/06-documentation-and-visuals.mdc","dest":".cursor/rules/06-documentation-and-visuals.mdc"},{"src":"adapters/cursor/.cursor/rules/07-context-economics.mdc","dest":".cursor/rules/07-context-economics.mdc"},{"src":"adapters/cursor/.cursor/rules/08-security.mdc","dest":".cursor/rules/08-security.mdc"},{"src":"adapters/cursor/.cursor/rules/09-database-migrations.mdc","dest":".cursor/rules/09-database-migrations.mdc"}], "lite": [{"src":"adapters/cursor/.cursor/rules/00-constitution.lite.mdc","dest":".cursor/rules/00-constitution.mdc"}] }
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "tier": 1,
+      "integration": "deep",
+      "local": { "full": [{"src":"adapters/claude-code/CLAUDE.md","dest":"CLAUDE.md"},{"src":"adapters/claude-code/.claude-plugin/plugin.json","dest":".claude-plugin/plugin.json"},{"src":"adapters/claude-code/.claude-plugin/marketplace.json","dest":".claude-plugin/marketplace.json"},{"src":"adapters/claude-code/.claude/skills/using-qed/SKILL.md","dest":".claude/skills/using-qed/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-debug/SKILL.md","dest":".claude/skills/qed-debug/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/systematic-debugging/SKILL.md","dest":".claude/skills/systematic-debugging/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-reconnaissance/SKILL.md","dest":".claude/skills/qed-reconnaissance/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-blast-radius/SKILL.md","dest":".claude/skills/qed-blast-radius/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-verify/SKILL.md","dest":".claude/skills/qed-verify/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-boost/SKILL.md","dest":".claude/skills/qed-boost/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-review/SKILL.md","dest":".claude/skills/qed-review/SKILL.md"},{"src":"adapters/claude-code/skills/using-qed/SKILL.md","dest":"skills/using-qed/SKILL.md"},{"src":"adapters/claude-code/skills/qed-debug/SKILL.md","dest":"skills/qed-debug/SKILL.md"},{"src":"adapters/claude-code/skills/systematic-debugging/SKILL.md","dest":"skills/systematic-debugging/SKILL.md"},{"src":"adapters/claude-code/skills/qed-reconnaissance/SKILL.md","dest":"skills/qed-reconnaissance/SKILL.md"},{"src":"adapters/claude-code/skills/qed-blast-radius/SKILL.md","dest":"skills/qed-blast-radius/SKILL.md"},{"src":"adapters/claude-code/skills/qed-verify/SKILL.md","dest":"skills/qed-verify/SKILL.md"},{"src":"adapters/claude-code/skills/qed-boost/SKILL.md","dest":"skills/qed-boost/SKILL.md"},{"src":"adapters/claude-code/skills/qed-review/SKILL.md","dest":"skills/qed-review/SKILL.md"},{"src":"adapters/claude-code/.claude/commands/boost.md","dest":".claude/commands/boost.md"},{"src":"adapters/claude-code/.claude/commands/qed-boost.md","dest":".claude/commands/qed-boost.md"},{"src":"adapters/claude-code/.claude/commands/qed-verify.md","dest":".claude/commands/qed-verify.md"},{"src":"adapters/claude-code/.claude/commands/qed-review.md","dest":".claude/commands/qed-review.md"},{"src":"adapters/claude-code/.claude/commands/qed-blast-radius.md","dest":".claude/commands/qed-blast-radius.md"},{"src":"core/hooks/hooks.json","dest":"hooks/hooks.json"},{"src":"core/hooks/run-hook.cmd","dest":"hooks/run-hook.cmd"},{"src":"core/hooks/session-start","dest":"hooks/session-start"},{"src":"core/hooks/runtime-check","dest":"hooks/runtime-check"},{"src":"core/hooks/runtime-check.cjs","dest":"hooks/runtime-check.cjs"}], "lite": [{"src":"adapters/claude-code/CLAUDE.lite.md","dest":"CLAUDE.md"},{"src":"adapters/claude-code/.claude-plugin/plugin.json","dest":".claude-plugin/plugin.json"},{"src":"core/hooks/hooks.json","dest":"hooks/hooks.json"},{"src":"core/hooks/run-hook.cmd","dest":"hooks/run-hook.cmd"},{"src":"core/hooks/session-start","dest":"hooks/session-start"},{"src":"core/hooks/runtime-check","dest":"hooks/runtime-check"},{"src":"core/hooks/runtime-check.cjs","dest":"hooks/runtime-check.cjs"}] },
+      "global": { "full": [{"src":"adapters/claude-code/CLAUDE.md","dest":".claude/CLAUDE.md"},{"src":"adapters/claude-code/.claude/skills/using-qed/SKILL.md","dest":".claude/skills/using-qed/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-debug/SKILL.md","dest":".claude/skills/qed-debug/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/systematic-debugging/SKILL.md","dest":".claude/skills/systematic-debugging/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-reconnaissance/SKILL.md","dest":".claude/skills/qed-reconnaissance/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-blast-radius/SKILL.md","dest":".claude/skills/qed-blast-radius/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-verify/SKILL.md","dest":".claude/skills/qed-verify/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-boost/SKILL.md","dest":".claude/skills/qed-boost/SKILL.md"},{"src":"adapters/claude-code/.claude/skills/qed-review/SKILL.md","dest":".claude/skills/qed-review/SKILL.md"},{"src":"adapters/claude-code/.claude/commands/boost.md","dest":".claude/commands/boost.md"},{"src":"adapters/claude-code/.claude/commands/qed-boost.md","dest":".claude/commands/qed-boost.md"},{"src":"adapters/claude-code/.claude/commands/qed-verify.md","dest":".claude/commands/qed-verify.md"},{"src":"adapters/claude-code/.claude/commands/qed-review.md","dest":".claude/commands/qed-review.md"},{"src":"adapters/claude-code/.claude/commands/qed-blast-radius.md","dest":".claude/commands/qed-blast-radius.md"},{"src":"adapters/claude-code/.claude-plugin/plugin.json","dest":".claude/plugins/qed/.claude-plugin/plugin.json"},{"src":"core/hooks/hooks.json","dest":".claude/plugins/qed/hooks/hooks.json"},{"src":"core/hooks/run-hook.cmd","dest":".claude/plugins/qed/hooks/run-hook.cmd"},{"src":"core/hooks/session-start","dest":".claude/plugins/qed/hooks/session-start"},{"src":"core/hooks/runtime-check","dest":".claude/plugins/qed/hooks/runtime-check"},{"src":"core/hooks/runtime-check.cjs","dest":".claude/plugins/qed/hooks/runtime-check.cjs"}], "lite": [{"src":"adapters/claude-code/CLAUDE.lite.md","dest":".claude/CLAUDE.md"},{"src":"adapters/claude-code/.claude-plugin/plugin.json","dest":".claude/plugins/qed/.claude-plugin/plugin.json"},{"src":"core/hooks/hooks.json","dest":".claude/plugins/qed/hooks/hooks.json"},{"src":"core/hooks/run-hook.cmd","dest":".claude/plugins/qed/hooks/run-hook.cmd"},{"src":"core/hooks/session-start","dest":".claude/plugins/qed/hooks/session-start"},{"src":"core/hooks/runtime-check","dest":".claude/plugins/qed/hooks/runtime-check"},{"src":"core/hooks/runtime-check.cjs","dest":".claude/plugins/qed/hooks/runtime-check.cjs"}] }
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/cline/.clinerules","dest":".clinerules"}], "lite": [{"src":"adapters/cline/.clinerules.lite","dest":".clinerules"}] },
+      "global": { "full": [{"src":"adapters/cline/.clinerules","dest":".clinerules"}], "lite": [{"src":"adapters/cline/.clinerules.lite","dest":".clinerules"}] }
+    },
+    {
+      "id": "roo",
+      "name": "Roo Code",
+      "tier": 1,
+      "integration": "deep",
+      "local": { "full": [{"src":"adapters/roo-code/.clinerules","dest":".clinerules"},{"src":"adapters/roo-code/.roomodes","dest":".roomodes"}], "lite": [{"src":"adapters/roo-code/.roomodes.lite","dest":".roomodes"}] },
+      "global": { "full": [{"src":"adapters/roo-code/.clinerules","dest":".roo/rules/qed.md"},{"src":"adapters/roo-code/.roomodes","dest":".roomodes"}], "lite": [{"src":"adapters/roo-code/.roomodes.lite","dest":".roomodes"}] }
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/windsurf/.windsurfrules","dest":".windsurfrules"},{"src":"adapters/windsurf/.windsurf/workflows/qed-spec-and-blast-radius.md","dest":".windsurf/workflows/qed-spec-and-blast-radius.md"},{"src":"adapters/windsurf/.windsurf/workflows/qed-tdd-cycle.md","dest":".windsurf/workflows/qed-tdd-cycle.md"},{"src":"adapters/windsurf/.windsurf/workflows/qed-verification-gate.md","dest":".windsurf/workflows/qed-verification-gate.md"},{"src":"adapters/windsurf/.windsurf/workflows/qed-boost.md","dest":".windsurf/workflows/qed-boost.md"}], "lite": [{"src":"adapters/windsurf/.windsurfrules.lite","dest":".windsurfrules"}] },
+      "global": { "full": [{"src":"adapters/windsurf/.windsurfrules","dest":".windsurfrules"},{"src":"adapters/windsurf/.windsurf/workflows/qed-spec-and-blast-radius.md","dest":".windsurf/workflows/qed-spec-and-blast-radius.md"},{"src":"adapters/windsurf/.windsurf/workflows/qed-tdd-cycle.md","dest":".windsurf/workflows/qed-tdd-cycle.md"},{"src":"adapters/windsurf/.windsurf/workflows/qed-verification-gate.md","dest":".windsurf/workflows/qed-verification-gate.md"},{"src":"adapters/windsurf/.windsurf/workflows/qed-boost.md","dest":".windsurf/workflows/qed-boost.md"}], "lite": [{"src":"adapters/windsurf/.windsurfrules.lite","dest":".windsurfrules"}] }
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/copilot/.github/copilot-instructions.md","dest":".github/copilot-instructions.md"},{"src":"adapters/copilot/.github/prompts/qed-boost.prompt.md","dest":".github/prompts/qed-boost.prompt.md"},{"src":"adapters/copilot/.github/prompts/qed-verify.prompt.md","dest":".github/prompts/qed-verify.prompt.md"},{"src":"adapters/copilot/.github/prompts/qed-tdd.prompt.md","dest":".github/prompts/qed-tdd.prompt.md"},{"src":"adapters/copilot/.github/prompts/qed-spec.prompt.md","dest":".github/prompts/qed-spec.prompt.md"}], "lite": [{"src":"adapters/copilot/.github/copilot-instructions.lite.md","dest":".github/copilot-instructions.md"}] },
+      "global": { "full": [{"src":"adapters/copilot/.github/copilot-instructions.md","dest":".github/copilot-instructions.md"},{"src":"adapters/copilot/.github/prompts/qed-spec.prompt.md","dest":".github/prompts/qed-spec.prompt.md"},{"src":"adapters/copilot/.github/prompts/qed-tdd.prompt.md","dest":".github/prompts/qed-tdd.prompt.md"},{"src":"adapters/copilot/.github/prompts/qed-verify.prompt.md","dest":".github/prompts/qed-verify.prompt.md"},{"src":"adapters/copilot/.github/prompts/qed-boost.prompt.md","dest":".github/prompts/qed-boost.prompt.md"}], "lite": [{"src":"adapters/copilot/.github/copilot-instructions.lite.md","dest":".github/copilot-instructions.md"}] }
+    },
+    {
+      "id": "codex",
+      "name": "Codex & AGENTS.md",
+      "tier": 1,
+      "integration": "deep",
+      "local": { "full": [{"src":"adapters/codex/CODEX.md","dest":"CODEX.md"},{"src":"adapters/codex/AGENTS.md","dest":"AGENTS.md"},{"src":"adapters/codex/.codex-plugin/plugin.json","dest":".codex-plugin/plugin.json"}], "lite": [{"src":"adapters/codex/AGENTS.lite.md","dest":"AGENTS.md"},{"src":"adapters/codex/.codex-plugin/plugin.json","dest":".codex-plugin/plugin.json"}] },
+      "global": { "full": [{"src":"adapters/codex/AGENTS.md","dest":".agents/AGENTS.md"},{"src":"adapters/codex/CODEX.md","dest":".codex/CODEX.md"}], "lite": [{"src":"adapters/codex/AGENTS.lite.md","dest":".agents/AGENTS.md"}] }
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek & Continue.dev",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/deepseek/DEEPSEEK.md","dest":"DEEPSEEK.md"},{"src":"adapters/deepseek/.deepseekrules","dest":".deepseekrules"},{"src":"adapters/deepseek/.dsh/config.json","dest":".dsh/config.json"},{"src":"adapters/deepseek/.continue/config.json","dest":".continue/config.json"},{"src":"adapters/deepseek/.continue/prompts/qed-spec.prompt","dest":".continue/prompts/qed-spec.prompt"},{"src":"adapters/deepseek/.continue/prompts/qed-verify.prompt","dest":".continue/prompts/qed-verify.prompt"},{"src":"adapters/deepseek/.continue/prompts/qed-boost.prompt","dest":".continue/prompts/qed-boost.prompt"}], "lite": [{"src":"adapters/deepseek/DEEPSEEK.lite.md","dest":"DEEPSEEK.md"},{"src":"adapters/deepseek/.dsh/config.json","dest":".dsh/config.json"},{"src":"adapters/deepseek/.continue/config.json","dest":".continue/config.json"}] },
+      "global": { "full": [{"src":"adapters/deepseek/DEEPSEEK.md","dest":".deepseek/DEEPSEEK.md"},{"src":"adapters/deepseek/.deepseekrules","dest":".deepseekrules"},{"src":"adapters/deepseek/.dsh/config.json","dest":".dsh/config.json"},{"src":"adapters/deepseek/.continue/config.json","dest":".continue/config.json"},{"src":"adapters/deepseek/.continue/prompts/qed-spec.prompt","dest":".continue/prompts/qed-spec.prompt"},{"src":"adapters/deepseek/.continue/prompts/qed-verify.prompt","dest":".continue/prompts/qed-verify.prompt"},{"src":"adapters/deepseek/.continue/prompts/qed-boost.prompt","dest":".continue/prompts/qed-boost.prompt"}], "lite": [{"src":"adapters/deepseek/DEEPSEEK.lite.md","dest":".deepseek/DEEPSEEK.md"},{"src":"adapters/deepseek/.dsh/config.json","dest":".dsh/config.json"},{"src":"adapters/deepseek/.continue/config.json","dest":".continue/config.json"}] }
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "tier": 1,
+      "integration": "deep",
+      "local": { "full": [{"src":"adapters/opencode/opencode.json","dest":"opencode.json"},{"src":"adapters/opencode/OPENCODE.md","dest":"OPENCODE.md"},{"src":"adapters/opencode/.opencoderules","dest":".opencoderules"},{"src":"adapters/opencode/.opencode/plugins/qed.js","dest":".opencode/plugins/qed.js"},{"src":"adapters/opencode/index.js","dest":"index.js"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}], "lite": [{"src":"adapters/opencode/opencode.json","dest":"opencode.json"},{"src":"adapters/opencode/OPENCODE.lite.md","dest":"OPENCODE.md"},{"src":"adapters/opencode/.opencode/plugins/qed.js","dest":".opencode/plugins/qed.js"},{"src":"adapters/opencode/index.js","dest":"index.js"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}] },
+      "global": { "full": [{"src":"adapters/opencode/opencode.json","dest":".opencode/opencode.json"},{"src":"adapters/opencode/OPENCODE.md","dest":".opencode/OPENCODE.md"},{"src":"adapters/opencode/.opencode/plugins/qed.js","dest":".opencode/plugins/qed.js"},{"src":"adapters/opencode/.opencoderules","dest":".opencoderules"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}], "lite": [{"src":"adapters/opencode/opencode.json","dest":".opencode/opencode.json"},{"src":"adapters/opencode/OPENCODE.lite.md","dest":".opencode/OPENCODE.md"},{"src":"adapters/opencode/.opencode/plugins/qed.js","dest":".opencode/plugins/qed.js"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}] }
+    },
+    {
+      "id": "aider",
+      "name": "Aider",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/aider/.aider.conf.yml","dest":".aider.conf.yml"},{"src":"adapters/aider/.aider.conventions.md","dest":".aider.conventions.md"}], "lite": [{"src":"adapters/aider/.aider.conf.yml","dest":".aider.conf.yml"},{"src":"adapters/aider/.aider.conventions.lite.md","dest":".aider.conventions.md"}] },
+      "global": { "full": [{"src":"adapters/aider/.aider.conf.yml","dest":".aider.conf.yml"},{"src":"adapters/aider/.aider.conventions.md","dest":".aider.conventions.md"}], "lite": [{"src":"adapters/aider/.aider.conf.yml","dest":".aider.conf.yml"},{"src":"adapters/aider/.aider.conventions.lite.md","dest":".aider.conventions.md"}] }
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/kimi/KIMI.md","dest":"KIMI.md"},{"src":"adapters/kimi/.kimi-plugin/plugin.json","dest":".kimi-plugin/plugin.json"}], "lite": [{"src":"adapters/kimi/KIMI.lite.md","dest":"KIMI.md"},{"src":"adapters/kimi/.kimi-plugin/plugin.json","dest":".kimi-plugin/plugin.json"}] },
+      "global": { "full": [{"src":"adapters/kimi/KIMI.md","dest":".kimi/KIMI.md"}], "lite": [{"src":"adapters/kimi/KIMI.lite.md","dest":".kimi/KIMI.md"}] }
+    },
+    {
+      "id": "pi",
+      "name": "Pi Agent",
+      "tier": 1,
+      "integration": "deep",
+      "local": { "full": [{"src":"adapters/pi/PI.md","dest":"PI.md"},{"src":"adapters/pi/package.json","dest":"package.json"},{"src":"adapters/pi/.pi/extensions/qed.ts","dest":".pi/extensions/qed.ts"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}], "lite": [{"src":"adapters/pi/PI.lite.md","dest":"PI.md"},{"src":"adapters/pi/package.json","dest":"package.json"},{"src":"adapters/pi/.pi/extensions/qed.ts","dest":".pi/extensions/qed.ts"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}] },
+      "global": { "full": [{"src":"adapters/pi/PI.md","dest":".pi/PI.md"},{"src":"adapters/pi/package.json","dest":".pi/package.json"},{"src":"adapters/pi/.pi/extensions/qed.ts","dest":".pi/extensions/qed.ts"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}], "lite": [{"src":"adapters/pi/PI.lite.md","dest":".pi/PI.md"},{"src":"adapters/pi/package.json","dest":".pi/package.json"},{"src":"adapters/pi/.pi/extensions/qed.ts","dest":".pi/extensions/qed.ts"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}] }
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes Agent",
+      "tier": 1,
+      "integration": "deep",
+      "local": { "full": [{"src":"adapters/hermes/HERMES.md","dest":"HERMES.md"},{"src":"adapters/hermes/.hermes-plugin/plugin.yaml","dest":".hermes-plugin/plugin.yaml"},{"src":"adapters/hermes/.hermes-plugin/__init__.py","dest":".hermes-plugin/__init__.py"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}], "lite": [{"src":"adapters/hermes/HERMES.lite.md","dest":"HERMES.md"},{"src":"adapters/hermes/.hermes-plugin/plugin.yaml","dest":".hermes-plugin/plugin.yaml"},{"src":"adapters/hermes/.hermes-plugin/__init__.py","dest":".hermes-plugin/__init__.py"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}] },
+      "global": { "full": [{"src":"adapters/hermes/HERMES.md","dest":".hermes/HERMES.md"},{"src":"adapters/hermes/.hermes-plugin/plugin.yaml","dest":".hermes/plugins/qed/plugin.yaml"},{"src":"adapters/hermes/.hermes-plugin/__init__.py","dest":".hermes/plugins/qed/__init__.py"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}], "lite": [{"src":"adapters/hermes/HERMES.lite.md","dest":".hermes/HERMES.md"},{"src":"adapters/hermes/.hermes-plugin/plugin.yaml","dest":".hermes/plugins/qed/plugin.yaml"},{"src":"adapters/hermes/.hermes-plugin/__init__.py","dest":".hermes/plugins/qed/__init__.py"},{"src":"core/hooks/runtime-check.cjs","dest":".qed/runtime-check.cjs"}] }
+    },
+    {
+      "id": "muse",
+      "name": "Muse Agent",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/muse/MUSE.md","dest":"MUSE.md"},{"src":"adapters/muse/.muse-plugin/plugin.json","dest":".muse-plugin/plugin.json"},{"src":"adapters/muse/.muse-plugin/marketplace.json","dest":".muse-plugin/marketplace.json"}], "lite": [{"src":"adapters/muse/MUSE.lite.md","dest":"MUSE.md"},{"src":"adapters/muse/.muse-plugin/plugin.json","dest":".muse-plugin/plugin.json"},{"src":"adapters/muse/.muse-plugin/marketplace.json","dest":".muse-plugin/marketplace.json"}] },
+      "global": { "full": [{"src":"adapters/muse/MUSE.md","dest":".muse/MUSE.md"}], "lite": [{"src":"adapters/muse/MUSE.lite.md","dest":".muse/MUSE.md"}] }
+    },
+    {
+      "id": "devin",
+      "name": "Devin",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/devin/DEVIN.md","dest":"DEVIN.md"},{"src":"adapters/devin/.devin-plugin/plugin.json","dest":".devin-plugin/plugin.json"},{"src":"adapters/devin/.devin/config.json","dest":".devin/config.json"}], "lite": [{"src":"adapters/devin/DEVIN.lite.md","dest":"DEVIN.md"},{"src":"adapters/devin/.devin-plugin/plugin.json","dest":".devin-plugin/plugin.json"},{"src":"adapters/devin/.devin/config.json","dest":".devin/config.json"}] },
+      "global": { "full": [{"src":"adapters/devin/DEVIN.md","dest":".devin/DEVIN.md"},{"src":"adapters/devin/.devin/config.json","dest":".devin/config.json"}], "lite": [{"src":"adapters/devin/DEVIN.lite.md","dest":".devin/DEVIN.md"},{"src":"adapters/devin/.devin/config.json","dest":".devin/config.json"}] }
+    },
+    {
+      "id": "droid",
+      "name": "Factory Droid",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/droid/DROID.md","dest":"DROID.md"},{"src":"adapters/droid/.droid/config.json","dest":".droid/config.json"},{"src":"adapters/droid/.agents/plugins/marketplace.json","dest":".agents/plugins/marketplace.json"}], "lite": [{"src":"adapters/droid/DROID.lite.md","dest":"DROID.md"},{"src":"adapters/droid/.droid/config.json","dest":".droid/config.json"},{"src":"adapters/droid/.agents/plugins/marketplace.json","dest":".agents/plugins/marketplace.json"}] },
+      "global": { "full": [{"src":"adapters/droid/DROID.md","dest":".droid/DROID.md"},{"src":"adapters/droid/.droid/config.json","dest":".droid/config.json"}], "lite": [{"src":"adapters/droid/DROID.lite.md","dest":".droid/DROID.md"},{"src":"adapters/droid/.droid/config.json","dest":".droid/config.json"}] }
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/grok/GROK.md","dest":"GROK.md"},{"src":"adapters/grok/.grok-plugin/plugin.json","dest":".grok-plugin/plugin.json"},{"src":"adapters/grok/.grok/config.json","dest":".grok/config.json"}], "lite": [{"src":"adapters/grok/GROK.lite.md","dest":"GROK.md"},{"src":"adapters/grok/.grok-plugin/plugin.json","dest":".grok-plugin/plugin.json"},{"src":"adapters/grok/.grok/config.json","dest":".grok/config.json"}] },
+      "global": { "full": [{"src":"adapters/grok/GROK.md","dest":".grok/GROK.md"},{"src":"adapters/grok/.grok/config.json","dest":".grok/config.json"}], "lite": [{"src":"adapters/grok/GROK.lite.md","dest":".grok/GROK.md"},{"src":"adapters/grok/.grok/config.json","dest":".grok/config.json"}] }
+    },
+    {
+      "id": "qwen",
+      "name": "Qwen",
+      "tier": 2,
+      "integration": "rules",
+      "local": { "full": [{"src":"adapters/qwen/QWEN.md","dest":"QWEN.md"},{"src":"adapters/qwen/.qwenrules","dest":".qwenrules"},{"src":"adapters/qwen/.qwen/config.json","dest":".qwen/config.json"}], "lite": [{"src":"adapters/qwen/QWEN.lite.md","dest":"QWEN.md"},{"src":"adapters/qwen/.qwen/config.json","dest":".qwen/config.json"}] },
+      "global": { "full": [{"src":"adapters/qwen/QWEN.md","dest":".qwen/QWEN.md"},{"src":"adapters/qwen/.qwen/config.json","dest":".qwen/config.json"},{"src":"adapters/qwen/.qwenrules","dest":".qwenrules"}], "lite": [{"src":"adapters/qwen/QWEN.lite.md","dest":".qwen/QWEN.md"},{"src":"adapters/qwen/.qwen/config.json","dest":".qwen/config.json"}] }
+    }
+  ]
+}

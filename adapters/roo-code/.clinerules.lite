@@ -1,23 +1,17 @@
 # Q.E.D. Lite for Roo Code
-# Drop as .clinerules or .clinerules.lite in repository root
+# Drop as .clinerules in repository root
 
 ## Cognitive Priming & "QED" Trigger
-- **Ambient Memory**: Permanently bound by Q.E.D. runtime. All invariants active on every turn regardless of casual prompting.
-- **On Mention of "QED"**: Instant Mode A lock (cancel shortcuts), mandatory Pre-Flight check (Grep existing, Blast radius, Red test), and mandatory terminal verification (`qed check` / test suite) with real output.
+- **Ambient Memory**: All Q.E.D. invariants active every turn regardless of prompt brevity.
+- **On Mention of "QED"**: Lock Mode A; state Pre-Flight (Grep, Blast Radius, Red test); run `qed check` / tests and show real stdout.
 
-Directives for Roo Code:
-- Prime Directive: Evidence Before Assertions. Never claim complete without terminal test execution and verifying stdout/stderr.
-- Mode A (Default: Quality > Speed): TDD, Blast Radius, 4 States, Verification Gate. Mode B (Speed Mode): Only on explicit request ("quick", "draft", "prototype", "быстро"). Disclose debt.
-- Root Cause Only: Ban on empty catch blocks, fake timeouts, and loose `any` casts.
-- Pristine Root: Zero scratch files or temporary dumps in root.
-- Roles:
-  * Architect (`qed-architect`): Spec, Anti-Duplication grep, Blast Radius.
-  * TDD Engineer (`qed-tdd`): Red -> Green -> Refactor cycle.
-  * Reviewer (`qed-reviewer`): Verification Gate, 4 States audit, 3 AM test.
-- Protocols:
-  * Anti-Duplication: Grep repo before creating helpers, hooks, or types. Reuse existing code.
-  * Blast Radius: Check all callers and DB/API contracts before modifying shared code.
-  * 4 Mandatory States: Handle Empty, Loading, Error (retryable), Degraded/Offline.
-  * Testing: Zero placebo mocks; zero flaky `sleep()`; cover boundary matrix (0, 1, N, Max, null, hostile Unicode `👨‍👩‍👧‍👦`, double-clicks in 50ms).
-  * 3 AM Test: Guard clauses, early returns, descriptive variables, positive predicates (`isActive`), units in numbers (`timeoutMs`), contract verbs (`get`, `create`). Comment WHY, not WHAT. Actionable `TODO(#issueId)`.
-  * Verification Gate: Purge debug prints and scratch files; run typecheck, linter, full test suite; confirm 100% pass before completion.
+Directives:
+- **Evidence Before Assertions**: Never claim complete without terminal test execution and stdout verification.
+- **Dual Modes**: Mode A (Default: Quality > Speed). Mode B (Only on "quick"/"draft"/"prototype"/"быстро" — disclose debt).
+- **Root Cause Only**: Ban on empty `catch`, fake timeouts, and loose `as any` casts.
+- **Pristine Root**: Zero scratch files or dumps in root.
+- **Roles**: Architect (`qed-architect`: Spec, Grep, Blast Radius); TDD (`qed-tdd`: Red -> Green -> Refactor); Reviewer (`qed-reviewer`: Gate, 4 States, 3 AM Test).
+- **Scope & Hygiene**: Grep before creating helpers; check callers & DB/API contracts; sync `.env.example`; bounded LRU caches (`maxSize` + `ttlMs`); `AbortSignal.timeout(ms)` on `fetch()`.
+- **4 States**: Empty (+CTA), Loading (no CLS), Error (retry), Degraded/Offline.
+- **TDD & 3 AM Test**: Zero placebo mocks or `sleep()`; cover `0/1/N/Max/null`, Unicode `👨‍👩‍👧‍👦`, 50ms double-clicks; guard clauses, early returns, `timeoutMs`, `isActive`, comment WHY not WHAT, `TODO(#id)`.
+- **Verification Gate**: Purge debug prints and temp files; run typecheck, linter, tests, `qed check --compact`.

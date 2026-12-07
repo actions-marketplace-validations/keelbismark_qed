@@ -1,45 +1,109 @@
-import { readFileSync, existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
 const QED_MARKER = "<!-- Q.E.D. High-Assurance Standard Active -->";
 
-export default function qedPiExtension(pi: any) {
+interface PiExecResult {
+  code: number;
+  stdout: string;
+  stderr: string;
+}
+
+interface PiExtensionEvent {
+  messages?: Array<{ role?: string; [key: string]: unknown }>;
+  toolName?: string;
+  input?: { file_path?: unknown; path?: unknown };
+  content?: Array<{ type: string; text?: string; [key: string]: unknown }>;
+}
+
+interface PiExtensionContext {
+  cwd: string;
+  signal?: AbortSignal;
+}
+
+interface PiExtensionApi {
+  on(event: string, handler: (event: PiExtensionEvent, ctx: PiExtensionContext) => unknown): void;
+  exec(command: string, args: string[], options?: { signal?: AbortSignal }): Promise<PiExecResult>;
+}
+
+export default function qedPiExtension(pi: PiExtensionApi): void {
   let injectConstitution = true;
+  let staleReceiptContinuationUsed = false;
 
   pi.on("session_start", async () => {
     injectConstitution = true;
+    staleReceiptContinuationUsed = false;
   });
 
   pi.on("session_compact", async () => {
     injectConstitution = true;
   });
 
-  pi.on("context", async (event: any) => {
+  pi.on("context", async (event: PiExtensionEvent) => {
     if (!injectConstitution) return;
-    if (event.messages && event.messages.some((m: any) => JSON.stringify(m).includes(QED_MARKER))) return;
+    if (event.messages && event.messages.some((message: unknown) => JSON.stringify(message).includes(QED_MARKER))) return;
 
     const bootstrap = getConstitutionContent();
-    if (!bootstrap) return;
-
-    const bootstrapMessage = {
+    const messages = event.messages ? [...event.messages] : [];
+    let insertIndex = 0;
+    while (insertIndex < messages.length && messages[insertIndex]?.role === "compactionSummary") insertIndex++;
+    messages.splice(insertIndex, 0, {
       role: "user" as const,
       content: [{ type: "text" as const, text: bootstrap }],
       timestamp: Date.now(),
-    };
+    });
+    return { messages };
+  });
 
-    const messages = event.messages ? [...event.messages] : [];
-    // Insert after any leading compactionSummary messages
-    let insertIndex = 0;
-    while (insertIndex < messages.length && messages[insertIndex]?.role === "compactionSummary") {
-      insertIndex++;
-    }
-    messages.splice(insertIndex, 0, bootstrapMessage);
+  pi.on("tool_result", async (event: PiExtensionEvent, ctx: PiExtensionContext) => {
+    if (event.toolName !== "edit" && event.toolName !== "write") return;
+    const filePath = event.input?.file_path ?? event.input?.path;
+    if (typeof filePath !== "string") return;
+
+    const result = await runRuntimeCheck(pi, ctx.cwd, {
+      hook_event_name: "PostToolUse",
+      tool_input: { file_path: filePath },
+    }, ctx.signal);
+    if (!result || result.code === 0) return;
 
     return {
-      messages,
+      content: [
+        ...(event.content ?? []),
+        { type: "text", text: `Q.E.D. post-edit check reported a problem.\n${result.stdout}${result.stderr}` },
+      ],
     };
   });
+
+  pi.on("agent_before_settle", async (_event: PiExtensionEvent, ctx: PiExtensionContext) => {
+    if (staleReceiptContinuationUsed) return;
+    const result = await runRuntimeCheck(pi, ctx.cwd, { hook_event_name: "Stop" }, ctx.signal);
+    if (!result || result.code === 0) return;
+
+    staleReceiptContinuationUsed = true;
+    const detail = `${result.stdout}${result.stderr}`.trim();
+    return {
+      entries: [{
+        type: "custom_message",
+        customType: "qed-stale-receipt",
+        content: `The Q.E.D. receipt check indicates the project may have changed since verification. Best-effort continuation: verify the current tree before claiming completion.${detail ? `\n${detail}` : ""}`,
+        display: true,
+      }],
+      continue: true,
+    };
+  });
+}
+
+async function runRuntimeCheck(
+  pi: PiExtensionApi,
+  projectCwd: string,
+  event: Record<string, unknown>,
+  signal?: AbortSignal,
+): Promise<PiExecResult | null> {
+  const candidates = [`${projectCwd}/.qed/runtime-check.cjs`, `${process.env.HOME ?? ""}/.qed/runtime-check.cjs`];
+  for (const scriptPath of candidates) {
+    if (scriptPath.startsWith("/.qed/")) continue;
+    const probe = await pi.exec("node", ["-e", "const fs=require('node:fs');process.exit(fs.existsSync(process.argv[1])?0:1)", scriptPath], { signal });
+    if (probe.code !== 0) continue;
+    return pi.exec("node", [scriptPath, JSON.stringify(event)], { signal });
+  }
+  return null;
 }
 
 function getConstitutionContent(): string {

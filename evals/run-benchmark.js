@@ -13,17 +13,18 @@ const { QedLinter } = require("../bin/qed-engine");
 
 const scenariosPath = path.join(__dirname, "scenarios.json");
 if (!fs.existsSync(scenariosPath)) {
-  console.error("Error: scenarios.json not found.");
+  process.stderr.write("Error: scenarios.json not found.\n");
   process.exit(1);
 }
 
 const scenarios = JSON.parse(fs.readFileSync(scenariosPath, "utf8"));
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "qed-evals-"));
+const out = (line = "") => process.stdout.write(`${line}\n`);
 
-console.log("==========================================================");
-console.log(" Q.E.D. Empirical LLM Code Quality Evaluation Benchmark");
-console.log(" Evidence Before Assertions - Scientific Proof Matrix");
-console.log("==========================================================\n");
+out("==========================================================");
+out(" Q.E.D. Empirical LLM Code Quality Evaluation Benchmark");
+out(" Evidence Before Assertions - Scientific Proof Matrix");
+out("==========================================================\n");
 
 const results = [];
 let totalVanillaDefects = 0;
@@ -77,36 +78,36 @@ try {
 }
 
 // Render Results Table
-console.log("Scenario Evaluation Results:");
-console.log("---------------------------------------------------------------------------------------");
-console.log(
+out("Scenario Evaluation Results:");
+out("---------------------------------------------------------------------------------------");
+out(
   `| ${"Scenario ID".padEnd(16)} | ${"Domain".padEnd(25)} | ${"Vanilla Slop".padEnd(14)} | ${"Q.E.D. Result".padEnd(14)} | Status   |`
 );
-console.log("---------------------------------------------------------------------------------------");
+out("---------------------------------------------------------------------------------------");
 
 for (const r of results) {
   const vCol = `${r.vanillaErrors} defect(s)`.padEnd(14);
   const qCol = `${r.qedErrors} defect(s)`.padEnd(14);
-  console.log(
+  out(
     `| ${r.id.padEnd(16)} | ${r.domain.padEnd(25)} | ${vCol} | ${qCol} | ${r.status.padEnd(8)} |`
   );
 }
-console.log("---------------------------------------------------------------------------------------\n");
+out("---------------------------------------------------------------------------------------\n");
 
-const eliminationRate = totalVanillaDefects > 0 
+const eliminationRate = totalVanillaDefects > 0
   ? (((totalVanillaDefects - totalQedDefects) / totalVanillaDefects) * 100).toFixed(1)
   : "100.0";
 
 const vanillaPassRate = ((vanillaPasses / scenarios.length) * 100).toFixed(1);
 const qedPassRate = ((qedPasses / scenarios.length) * 100).toFixed(1);
 
-console.log("Statistical Summary & Quality Delta:");
-console.log(`  - Total Scenarios Evaluated:       ${scenarios.length}`);
-console.log(`  - Vanilla Total Defects Detected:  ${totalVanillaDefects}`);
-console.log(`  - Q.E.D. Total Defects Detected:   ${totalQedDefects}`);
-console.log(`  - Slop Eradication Rate:           ${eliminationRate}% (Defects Eliminated)`);
-console.log(`  - Vanilla Gate Pass Rate:          ${vanillaPassRate}%`);
-console.log(`  - Q.E.D. Gate Pass Rate:           ${qedPassRate}% (High-Assurance Complete)`);
+out("Statistical Summary & Quality Delta:");
+out(`  - Total Scenarios Evaluated:       ${scenarios.length}`);
+out(`  - Vanilla Total Defects Detected:  ${totalVanillaDefects}`);
+out(`  - Q.E.D. Total Defects Detected:   ${totalQedDefects}`);
+out(`  - Slop Eradication Rate:           ${eliminationRate}% (Defects Eliminated)`);
+out(`  - Vanilla Gate Pass Rate:          ${vanillaPassRate}%`);
+out(`  - Q.E.D. Gate Pass Rate:           ${qedPassRate}% (High-Assurance Complete)`);
 
 // Export JSON artifact
 const summary = {
@@ -122,7 +123,7 @@ const summary = {
 
 const outPath = path.join(__dirname, "benchmark-results.json");
 fs.writeFileSync(outPath, JSON.stringify(summary, null, 2) + "\n", "utf8");
-console.log(`\n[+] Exported empirical benchmark data to: ${outPath}\n`);
+out(`\n[+] Exported empirical benchmark data to: ${outPath}\n`);
 
 if (totalQedDefects > 0) {
   process.exit(1);

@@ -2,7 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { printErr, readTextSafe, parseJsonSafe } = require("./output");
+const { readTextSafe, parseJsonSafe } = require("./output");
 
 const DEFAULT_EXCLUDES = new Set([
   ".git",
@@ -13,7 +13,6 @@ const DEFAULT_EXCLUDES = new Set([
   ".next",
   ".cache",
   "coverage",
-  "adapters", // Platform templates contain illustrative placeholders
 ]);
 
 const CODE_EXTENSIONS = new Set([
@@ -104,10 +103,11 @@ function validateConfig(rawConfig, sourcePath = ".qedrc.json") {
   }
   if (rawConfig.customRules !== undefined && !Array.isArray(rawConfig.customRules)) issues.push("customRules must be an array");
   if (rawConfig.stack?.customRules !== undefined && !Array.isArray(rawConfig.stack.customRules)) issues.push("stack.customRules must be an array");
-  const rulesets = [rawConfig.customRules, rawConfig.stack?.customRules].filter(Array.isArray);
-  for (const [setIndex, rules] of rulesets.entries()) {
+  const rulesets = [["customRules", rawConfig.customRules], ["stack.customRules", rawConfig.stack?.customRules]];
+  for (const [name, rules] of rulesets) {
+    if (!Array.isArray(rules)) continue;
     for (const [index, rule] of rules.entries()) {
-      const at = setIndex === 0 ? `customRules[${index}]` : `stack.customRules[${index}]`;
+      const at = `${name}[${index}]`;
       if (!rule || typeof rule !== "object" || Array.isArray(rule)) {
         issues.push(`${at} must be an object`);
         continue;
@@ -125,6 +125,12 @@ function validateConfig(rawConfig, sourcePath = ".qedrc.json") {
       if (rule.matchRaw !== undefined && typeof rule.matchRaw !== "boolean") issues.push(`${at}.matchRaw must be a boolean`);
     }
   }
+  for (const field of ["ignorePatterns", "excludeDirs", "extensions", "scratchPatterns", "secretPatterns"]) {
+    const value = rawConfig[field];
+    if (value !== undefined && (!Array.isArray(value) || value.some((item) => typeof item !== "string"))) issues.push(`${field} must be an array of strings`);
+  }
+  if (rawConfig.rules !== undefined && (!rawConfig.rules || typeof rawConfig.rules !== "object" || Array.isArray(rawConfig.rules) || Object.values(rawConfig.rules).some((value) => !["off", "warn", "error"].includes(value)))) issues.push("rules must be an object with error, warn, or off severities");
+  if (rawConfig.testCommand !== undefined && !(typeof rawConfig.testCommand === "string" && rawConfig.testCommand.trim()) && !(Array.isArray(rawConfig.testCommand) && rawConfig.testCommand.length && rawConfig.testCommand.every((item) => typeof item === "string" && item.trim()))) issues.push("testCommand must be a non-empty string or array of non-empty strings");
   if (issues.length) throw new ConfigValidationError(`invalid configuration: ${issues.join("; ")}`, sourcePath, issues);
   return true;
 }
@@ -149,7 +155,7 @@ function normalizeConfig(rawConfig, sourcePath) {
     source: sourcePath,
     tier: rawConfig.tier,
     stack: rawConfig.stack ? { ...rawConfig.stack, customRules: normalizeCustomRules(rawConfig.stack.customRules) } : undefined,
-    customRules: normalizeCustomRules(rawConfig.customRules),
+    customRules: normalizeCustomRules([...(rawConfig.customRules || []), ...(rawConfig.stack?.customRules || [])]),
     ignorePatterns: Array.isArray(rawConfig.ignorePatterns) ? rawConfig.ignorePatterns : [],
     excludeDirs: Array.isArray(rawConfig.excludeDirs) ? rawConfig.excludeDirs : [],
     extensions: Array.isArray(rawConfig.extensions)
@@ -186,20 +192,18 @@ function loadConfig(targetDir, explicitConfigPath) {
       ];
 
   for (const confPath of configCandidates) {
-    if (!fs.existsSync(confPath)) continue;
-    const raw = readTextSafe(confPath);
-    if (raw === null) continue;
-
-    const parsed = parseJsonSafe(raw);
-    if (!parsed.ok || !parsed.data || typeof parsed.data !== "object") {
-      if (!confPath.endsWith("package.json") || explicitConfigPath) {
-        printErr(`[WARN] Ignoring malformed Q.E.D. config at ${confPath}: ${parsed.error?.message || "Invalid JSON"}`);
-      }
+    if (!fs.existsSync(confPath)) {
+      if (explicitConfigPath) throw new ConfigValidationError("file not found", confPath);
       continue;
     }
+    const raw = readTextSafe(confPath);
+    if (raw === null) throw new ConfigValidationError("unable to read configuration", confPath);
 
-    if (confPath.endsWith("package.json")) {
-      if (parsed.data.qed && typeof parsed.data.qed === "object") {
+    const parsed = parseJsonSafe(raw);
+    if (!parsed.ok) throw new ConfigValidationError(`invalid JSON: ${parsed.error?.message || "parse error"}`, confPath);
+
+    if (path.basename(confPath) === "package.json" && !explicitConfigPath) {
+      if (parsed.data && Object.prototype.hasOwnProperty.call(parsed.data, "qed")) {
         return normalizeConfig(parsed.data.qed, confPath);
       }
       continue;

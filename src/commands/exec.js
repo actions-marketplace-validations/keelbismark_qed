@@ -1,7 +1,33 @@
 "use strict";
 
 const { spawnSync } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
 const { colors, print, printErr } = require("../output");
+
+function spawnCommand(commandArgs) {
+  const [command, ...args] = commandArgs;
+  const options = { stdio: "pipe", encoding: "utf8", maxBuffer: 64 * 1024 * 1024 };
+  if (process.platform !== "win32") return spawnSync(command, args, options);
+  let script = /\.(?:cmd|bat)$/i.test(command) ? command : null;
+  if (!script && !path.extname(command)) {
+    const candidates = (process.env.PATH || process.env.Path || "").split(";");
+    for (const dir of candidates) {
+      const candidate = path.join(dir.replace(/^"|"$/g, ""), `${command}.cmd`);
+      if (fs.existsSync(candidate)) { script = candidate; break; }
+    }
+  }
+  if (!script) return spawnSync(command, args, options);
+  const values = [script, ...args];
+  if (values.some((value) => /["\r\n]/.test(value))) return { status: null, error: new Error("Unsafe quote or newline in batch argument") };
+  const env = { ...process.env };
+  const tokens = values.map((value, index) => {
+    const name = `QED_EXEC_ARG_${index}`;
+    env[name] = value;
+    return `"%${name}%"`;
+  });
+  return spawnSync(process.env.ComSpec || process.env.COMSPEC || "cmd.exe", ["/d", "/v:off", "/s", "/c", `"${tokens.join(" ")}"`], { ...options, env, windowsVerbatimArguments: true });
+}
 
 function runCompactExec(commandArgs) {
   if (commandArgs.length === 0) {
@@ -11,14 +37,10 @@ function runCompactExec(commandArgs) {
   }
 
   const cmdString = commandArgs.join(" ");
-  const res = spawnSync(cmdString, {
-    shell: true,
-    stdio: "pipe",
-    encoding: "utf8",
-  });
+  const res = spawnCommand(commandArgs);
 
   const stdout = res.stdout || "";
-  const stderr = res.stderr || "";
+  const stderr = res.stderr || (res.error ? res.error.message : "");
   const combined = stdout + (stderr ? "\n" + stderr : "");
   const lines = combined.split(/\r?\n/).filter(Boolean);
 
@@ -30,7 +52,7 @@ function runCompactExec(commandArgs) {
   }
 
   print(colors.red(`✗ FAIL [exit ${res.status}]: ${cmdString}\n`));
-  const relevantLines = lines.filter((l) => !/^\s*(?:\[PASS\]|✓|PASS\b|.*passing)/.test(l));
+  const relevantLines = lines.filter((l) => /\b(?:error|fail(?:ed|ure)?)\b/i.test(l) || !/^\s*(?:\[PASS\]|✓|PASS\b|\d+\s+passing\b)/i.test(l));
 
   const maxLines = 40;
   if (relevantLines.length <= maxLines) {

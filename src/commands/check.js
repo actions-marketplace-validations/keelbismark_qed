@@ -12,24 +12,31 @@ function parseGitPaths(output) {
 }
 
 function getChangedFiles(targetDir, { staged = false, base = null } = {}) {
-  const git = (args) => parseGitPaths(execFileSync("git", ["-c", "core.quotepath=false", ...args], {
-    cwd: targetDir, encoding: "buffer", stdio: ["ignore", "pipe", "ignore"],
-  }));
+  if (base !== null && String(base).startsWith("-")) throw new Error("Base ref must not start with '-'");
+  const invoke = (cwd, args) => execFileSync("git", ["-c", "core.quotepath=false", ...args], {
+    cwd, encoding: "buffer", stdio: ["ignore", "pipe", "ignore"],
+  });
+  const root = invoke(targetDir, ["rev-parse", "--show-toplevel"]).toString("utf8").trimEnd();
+  const git = (args) => parseGitPaths(invoke(root, args));
   let names;
-  if (base) {
-    names = git(["diff", "--name-only", "-z", String(base) + "...HEAD"]);
-  } else if (staged) {
-    names = git(["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"]);
+  if (staged && !base) {
+    names = git(["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z", "--"]);
   } else {
-    try {
-      names = git(["diff", "--name-only", "-z", "HEAD"]);
-    } catch (err) {
-      // An unborn repository has no HEAD; compare the index and worktree separately.
-      names = [...git(["diff", "--cached", "--name-only", "-z"]), ...git(["diff", "--name-only", "-z"])];
+    names = [];
+    if (base) {
+      const commit = invoke(root, ["rev-parse", "--verify", "--end-of-options", `${base}^{commit}`]).toString("utf8").trim();
+      names.push(...git(["diff", "--name-only", "--diff-filter=ACMR", "-z", `${commit}...HEAD`, "--"]));
     }
+    // Comparing index and worktree separately also works in an unborn repository.
+    names.push(...git(["diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z", "--"]));
+    names.push(...git(["diff", "--name-only", "--diff-filter=ACMR", "-z", "--"]));
     names.push(...git(["ls-files", "--others", "--exclude-standard", "-z"]));
   }
-  return [...new Set(names)].filter((name) => fs.existsSync(path.resolve(targetDir, name)));
+  const target = path.resolve(targetDir);
+  return [...new Set(names)].map((name) => path.resolve(root, name)).filter((file) => {
+    const relative = path.relative(target, file);
+    return relative && relative !== ".." && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative) && fs.existsSync(file);
+  });
 }
 
 function runCheck(targetDir, options = {}) {
@@ -43,7 +50,18 @@ function runCheck(targetDir, options = {}) {
   }
   const { strict = false, json = false, compact = false, config = null, baseline: baselineOption = null, noBaseline = false, updateBaseline = false, changed = false, staged = false, base = null } = options;
   const baseline = baselineOption ? path.resolve(targetDir, baselineOption) : path.join(path.resolve(targetDir), ".qed", "baseline.json");
-  const useBaseline = !noBaseline && (updateBaseline || baselineOption || fs.existsSync(baseline));
+  if (noBaseline && (baselineOption || updateBaseline)) {
+    printErr("Cannot combine --no-baseline with --baseline or --update-baseline.");
+    return 1;
+  }
+  let baselineEntries = null;
+  if (!noBaseline && !updateBaseline && (baselineOption || fs.existsSync(baseline))) {
+    try { baselineEntries = readBaseline(baseline); }
+    catch (error) {
+      printErr(`Unable to read baseline ${baseline}: ${error.message}`);
+      return 1;
+    }
+  }
 
   if (!json && !compact) {
     print(colors.cyan("=========================================================="));
@@ -70,7 +88,9 @@ function runCheck(targetDir, options = {}) {
   }
   let violations;
   if (fileTarget) {
-    linter.scanSourceFile(fileTarget);
+    if ((!selectedFiles || linter.selectedFiles.has(fileTarget)) && !linter.isExcludedPath(fileTarget)) {
+      linter.scanSourceFile(fileTarget);
+    }
     violations = linter.violations;
   } else {
     violations = linter.run();
@@ -81,9 +101,9 @@ function runCheck(targetDir, options = {}) {
     print(`Baseline written: ${baseline}`);
     return 0;
   }
-  if (useBaseline && fs.existsSync(baseline)) {
+  if (baselineEntries) {
     const originalCount = violations.length;
-    const comparison = compareBaseline(violations, readBaseline(baseline));
+    const comparison = compareBaseline(violations, baselineEntries);
     violations = comparison.violations;
     suppressedByBaseline = originalCount - violations.length;
   }
@@ -128,7 +148,7 @@ function runCheck(targetDir, options = {}) {
 
   if (violations.length === 0) {
     print(colors.green(`✓ Q.E.D. Verification Gate: 100% CLEAN. Zero new violations found.${suppressedByBaseline ? ` ${suppressedByBaseline} suppressed by baseline.` : ""}`));
-    print(colors.gray("  All 12 mechanical rules and invariants satisfied."));
+    print(colors.gray("  All 16 mechanical rules and invariants satisfied."));
     return 0;
   }
 

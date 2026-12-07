@@ -43,6 +43,39 @@ test("CLI defaults to .qed/baseline.json, supports disable and update without a 
   }
 });
 
+test("explicit baselines fail closed in check and handoff; update can create one", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "qed-explicit-baseline-"));
+  const cli = path.resolve(__dirname, "../bin/qed-engine.js");
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd: dir, encoding: "utf8" });
+  try {
+    fs.writeFileSync(path.join(dir, "sample.js"), "console.log('x');\n");
+    for (const command of ["check", "handoff"]) {
+      const missing = run(command, dir, "--json", "--baseline=missing.json");
+      assert.equal(missing.status, 1);
+      assert.match(missing.stderr, /baseline.*missing\.json/i);
+      const conflict = run(command, dir, "--no-baseline", "--baseline=missing.json");
+      assert.equal(conflict.status, 1);
+      assert.match(conflict.stderr, /cannot combine/i);
+    }
+    const conflict = run("check", dir, "--no-baseline", "--update-baseline");
+    assert.equal(conflict.status, 1);
+    const update = run("check", dir, "--baseline=baseline.json", "--update-baseline");
+    assert.equal(update.status, 0, update.stderr);
+    assert.equal(fs.existsSync(path.join(dir, "baseline.json")), true);
+    const filtered = run("check", dir, "--baseline=baseline.json", "--json");
+    assert.equal(filtered.status, 0, filtered.stderr);
+    assert.equal(JSON.parse(filtered.stdout).suppressedByBaseline, 1);
+    const handoff = run("handoff", dir, "--baseline=baseline.json", "--json");
+    assert.equal(handoff.status, 0, handoff.stderr);
+    fs.writeFileSync(path.join(dir, "baseline.json"), "invalid");
+    for (const command of ["check", "handoff"]) {
+      const invalid = run(command, dir, "--baseline=baseline.json");
+      assert.equal(invalid.status, 1);
+      assert.match(invalid.stderr, /unable to read baseline/i);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("baseline persists versioned fingerprint entries", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "qed-baseline-"));
   try {

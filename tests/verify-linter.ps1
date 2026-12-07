@@ -220,7 +220,7 @@ try {
     }
 
     # 26. Log Pruning Exec Runner (exec)
-    $execOut = node $linterScript exec "node -e 'console.log(\"all tests passed\"); process.exit(0);'"
+    $execOut = node $linterScript exec node -e "process.stdout.write('all tests passed')"
     if ($execOut -match "PASS") {
         Write-Host "  [PASS] Token Economy: exec prunes command output" -ForegroundColor Green
         $script:testsPassed++

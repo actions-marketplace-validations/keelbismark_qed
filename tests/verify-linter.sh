@@ -142,7 +142,7 @@ else
 fi
 
 # 24. Log Pruning Exec Runner (exec)
-EXEC_OUT=$(node "$LINTER_SCRIPT" exec "echo all tests passed" 2>/dev/null || true)
+EXEC_OUT=$(node "$LINTER_SCRIPT" exec node -e "process.stdout.write('all tests passed')" 2>/dev/null || true)
 if echo "$EXEC_OUT" | grep -q "PASS"; then
     echo "  [PASS] Token Economy: exec prunes command output"
     PASSED=$((PASSED + 1))

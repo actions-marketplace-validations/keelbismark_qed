@@ -117,7 +117,7 @@ function resolveProjectTestCommands(targetDir, options = {}) {
     const testScript = parsed.ok && parsed.data && parsed.data.scripts ? parsed.data.scripts.test : null;
 
     if (typeof testScript === "string" && testScript.trim() && !/no test specified/i.test(testScript)) {
-      const pm = stack.packageManager || "npm";
+      const pm = stack.jsPackageManager || "npm";
       commands.push({ label: `${pm} test`, cmd: pm, args: ["test"], shell: process.platform === "win32" });
       hasScriptsTest = true;
       scriptAlreadyRunsE2e = /\b(?:playwright|cypress)\b/i.test(testScript);

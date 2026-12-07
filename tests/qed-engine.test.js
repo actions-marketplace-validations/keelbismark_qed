@@ -256,14 +256,16 @@ describe("Stage 0 Linter Rules & Lexer Guarantees", () => {
 
 describe("External Repo Hooks, Test Runner & Onboarding", () => {
   it("installGitHooks: uses resolution chain and fails closed instead of silent exit 0", () => {
-    withTempProject({ ".git/hooks/.keep": "" }, (dir) => {
+    withTempProject({}, (dir) => {
+      const gitInit = spawnSync("git", ["init", "-q"], { cwd: dir, encoding: "utf8" });
+      assert.equal(gitInit.status, 0, gitInit.stderr);
       const res = runCli(["hook", dir]);
       assert.equal(res.status, 0);
       const preCommit = fs.readFileSync(path.join(dir, ".git", "hooks", "pre-commit"), "utf8");
       const prePush = fs.readFileSync(path.join(dir, ".git", "hooks", "pre-push"), "utf8");
       const excludePath = path.join(dir, ".git", "info", "exclude");
       const excludeBefore = fs.readFileSync(excludePath, "utf8");
-      assert.equal(excludeBefore.trim(), ".qed/receipt.json");
+      assert.match(excludeBefore, /(?:^|\n)\.qed\/receipt\.json\n/);
       fs.writeFileSync(excludePath, `${excludeBefore}custom-local-pattern\\n`, "utf8");
       assert.equal(runCli(["hook", dir]).status, 0);
       const excludeAfter = fs.readFileSync(excludePath, "utf8");

@@ -4,7 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { treeHash } = require("./tree-hash");
-const { print } = require("../output");
+const { print, printErr } = require("../output");
+const { readBaseline } = require("../baseline");
 
 const ENGINE = path.resolve(__dirname, "../../bin/qed-engine.js");
 const MAX_OUTPUT = 3999; // Includes the newline written by print; token estimate is ceil(chars / 4).
@@ -125,6 +126,18 @@ function bounded(brief, json, compact) {
 
 function runHandoff(targetDir, options = {}) {
   const root = path.resolve(targetDir);
+  if (options.noBaseline && options.baseline) {
+    printErr("Cannot combine --no-baseline with --baseline.");
+    return 1;
+  }
+  if (options.baseline) {
+    const baseline = path.resolve(root, options.baseline);
+    try { readBaseline(baseline); }
+    catch (error) {
+      printErr(`Unable to read baseline ${baseline}: ${error.message}`);
+      return 1;
+    }
+  }
   const brief = { git: gitSummary(root), receipt: receiptSummary(root), atlas: atlasSummary(root), check: checkSummary(root, options) };
   print(render(bounded(brief, options.json, options.compact), options.json, options.compact));
   return 0;

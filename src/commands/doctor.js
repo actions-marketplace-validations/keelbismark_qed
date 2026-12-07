@@ -8,6 +8,7 @@ const { colors, print, parseJsonSafe, getPackageVersion } = require("../output")
 const { getInstalledAdapters } = require("../init/catalog");
 const { fileSha256 } = require("../init/hash");
 const { findBashInterpreter } = require("./test");
+const { resolveGitPaths } = require("./hooks");
 
 function runDoctor(targetDir) {
   const absTarget = path.resolve(targetDir);
@@ -34,8 +35,8 @@ function runDoctor(targetDir) {
     }
   }
 
-  const gitDir = path.join(absTarget, ".git");
-  if (!fs.existsSync(gitDir)) {
+  const gitPaths = resolveGitPaths(absTarget);
+  if (!gitPaths) {
     report("fail", "Git Repository", "Not a git repository");
   } else {
     report("pass", "Git Repository", "Root initialized");
@@ -50,8 +51,8 @@ function runDoctor(targetDir) {
       }
     }
 
-    const preCommitHook = path.join(gitDir, "hooks", "pre-commit");
-    const prePushHook = path.join(gitDir, "hooks", "pre-push");
+    const preCommitHook = path.join(gitPaths.hooksDir, "pre-commit");
+    const prePushHook = path.join(gitPaths.hooksDir, "pre-push");
     if (fs.existsSync(preCommitHook) && fs.existsSync(prePushHook)) {
       report("pass", "Mechanical Git Hooks", "Both pre-commit & pre-push installed and active");
     } else if (fs.existsSync(preCommitHook)) {

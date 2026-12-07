@@ -14,11 +14,11 @@ function watchCI(targetDir, extraArgs = []) {
   const explicitRunId = extraArgs.find((a) => /^\d{5,}$/.test(a));
   if (explicitRunId) {
     print(colors.bold(`Watching explicitly specified CI Run #${explicitRunId}...\n`));
-    const watchRes = spawnSync("gh", ["run", "watch", explicitRunId], {
+    const watchRes = spawnSync("gh", ["run", "watch", explicitRunId, "--exit-status"], {
       cwd: targetDir,
       stdio: "inherit",
     });
-    return watchRes.status || 0;
+    return watchRes.status ?? 1;
   }
 
   let currentBranch = null;
@@ -62,11 +62,11 @@ function watchCI(targetDir, extraArgs = []) {
 
   const runId = runs[0].databaseId;
   print(colors.bold(`Watching CI Run #${runId} (${runs[0].name}) on [${runs[0].headBranch || "unknown"}]...\n`));
-  const watchRes = spawnSync("gh", ["run", "watch", runId.toString()], {
+  const watchRes = spawnSync("gh", ["run", "watch", runId.toString(), "--exit-status"], {
     cwd: targetDir,
     stdio: "inherit",
   });
-  return watchRes.status || 0;
+  return watchRes.status ?? 1;
 }
 
 module.exports = { watchCI };

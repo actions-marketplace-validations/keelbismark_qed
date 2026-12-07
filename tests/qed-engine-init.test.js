@@ -409,6 +409,9 @@ describe("External Repo Onboarding & Catalog", () => {
       fs.writeFileSync(skill, "stale\n", "utf8");
       const update = spawnSync(process.execPath, [ENGINE_PATH, "update", "--global"], { cwd: home, encoding: "utf8", env });
       assert.equal(update.status, 0, update.stdout + update.stderr);
+      assert.equal(fs.readFileSync(skill, "utf8"), "stale\n");
+      const forced = spawnSync(process.execPath, [ENGINE_PATH, "update", "--global", "--force"], { cwd: home, encoding: "utf8", env });
+      assert.equal(forced.status, 0, forced.stdout + forced.stderr);
       assert.equal(fs.readFileSync(skill, "utf8"), fs.readFileSync(path.join(REPO_ROOT, "adapters/claude-code/.claude/skills/qed-verify/SKILL.md"), "utf8"));
       assert.match(update.stdout, /\.gemini\/config\/skills\/qed-verify\/SKILL\.md/);
     });
@@ -455,9 +458,11 @@ describe("External Repo Onboarding & Catalog", () => {
       const changedResult = JSON.parse(changed.stdout);
       assert.ok(changedResult.violations.some((v) => v.file === "src/base.js"));
       assert.ok(changedResult.violations.some((v) => v.file === "src/untracked.js"));
-      const empty = runCli(["check", dir, "--base", "HEAD", "--compact"]);
-      assert.equal(empty.status, 0);
-      assert.match(empty.stdout, /No changed files to check/);
+      const baseCheck = runCli(["check", dir, "--base", "HEAD", "--json"]);
+      assert.equal(baseCheck.status, 1, baseCheck.stderr);
+      const baseResult = JSON.parse(baseCheck.stdout);
+      assert.ok(baseResult.violations.some((v) => v.file === "src/base.js"));
+      assert.ok(baseResult.violations.some((v) => v.file === "src/untracked.js"));
       withTempProject({ "src/first.js": "const x = 1;\\n" }, (fresh) => {
         spawnSync("git", ["init", "-q"], { cwd: fresh });
         fs.writeFileSync(path.join(fresh, "src/staged.js"), "console." + "log('staged');\\n");

@@ -9,6 +9,8 @@ function detectProjectStack(targetDir) {
   const stack = {
     languages: [],
     packageManager: null,
+    jsPackageManager: null,
+    pythonPackageManager: null,
     frameworks: [],
     testRunners: [],
     entrypoints: [],
@@ -22,10 +24,10 @@ function detectProjectStack(targetDir) {
     stack.languages.push(hasTs ? "TypeScript" : "JavaScript");
     stack.ignorePatterns.push("node_modules/**", ".next/**", ".nuxt/**", ".turbo/**");
 
-    if (has("pnpm-lock.yaml")) stack.packageManager = "pnpm";
-    else if (has("yarn.lock")) stack.packageManager = "yarn";
-    else if (has("bun.lock") || has("bun.lockb")) stack.packageManager = "bun";
-    else if (has("package-lock.json")) stack.packageManager = "npm";
+    if (has("pnpm-lock.yaml")) stack.jsPackageManager = "pnpm";
+    else if (has("yarn.lock")) stack.jsPackageManager = "yarn";
+    else if (has("bun.lock") || has("bun.lockb")) stack.jsPackageManager = "bun";
+    else if (has("package-lock.json")) stack.jsPackageManager = "npm";
 
     const rawPkg = readTextSafe(path.join(targetDir, "package.json"));
     const parsed = rawPkg ? parseJsonSafe(rawPkg) : { ok: false };
@@ -80,9 +82,10 @@ function detectProjectStack(targetDir) {
   if (has("pyproject.toml") || has("requirements.txt") || has("Pipfile") || has("setup.py")) {
     stack.languages.push("Python");
     stack.ignorePatterns.push(".venv/**", "venv/**", "__pycache__/**", "*.pyc", ".pytest_cache/**");
-    if (has("poetry.lock")) stack.packageManager = "poetry";
-    else if (has("Pipfile.lock")) stack.packageManager = "pipenv";
-    else if (has("requirements.txt")) stack.packageManager = "pip";
+    if (has("uv.lock")) stack.pythonPackageManager = "uv";
+    else if (has("poetry.lock")) stack.pythonPackageManager = "poetry";
+    else if (has("Pipfile.lock")) stack.pythonPackageManager = "pipenv";
+    else if (has("requirements.txt")) stack.pythonPackageManager = "pip";
 
     if (has("pytest.ini") || has(".pytest_cache") || has("tests")) stack.testRunners.push("pytest");
     if (has("main.py")) stack.entrypoints.push("main.py");
@@ -103,6 +106,8 @@ function detectProjectStack(targetDir) {
     }
   }
 
+  // Preserve the legacy single-manager field while keeping ecosystem decisions independent.
+  stack.packageManager = has("package.json") ? (stack.jsPackageManager || "npm") : stack.pythonPackageManager;
   stack.entrypoints = [...new Set(stack.entrypoints)];
   return stack;
 }

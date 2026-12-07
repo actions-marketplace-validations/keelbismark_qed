@@ -121,7 +121,10 @@
         "QED010": { "type": "string", "enum": ["error", "warn", "off"], "description": "BLOCKED_PASTE: Ban on user-hostile onPaste.preventDefault()" },
         "QED011": { "type": "string", "enum": ["error", "warn", "off"], "description": "UI_EMOJI_SLOP: Ban on emoji salad in UI buttons and headers" },
         "QED012": { "type": "string", "enum": ["error", "warn", "off"], "description": "DDL_UNSAFE: Non-blocking DDL (CREATE INDEX CONCURRENTLY)" },
-        "QED013": { "type": "string", "enum": ["error", "warn", "off"], "description": "DUPLICATE_HELPER: Reuse existing atlas helpers instead of duplicating utility functions" }
+        "QED013": { "type": "string", "enum": ["error", "warn", "off"], "description": "DUPLICATE_HELPER: Reuse existing atlas helpers instead of duplicating utility functions" },
+        "QED014": { "type": "string", "enum": ["error", "warn", "off"], "description": "Python bare except" },
+        "QED015": { "type": "string", "enum": ["error", "warn", "off"], "description": "Rust unwrap" },
+        "QED016": { "type": "string", "enum": ["error", "warn", "off"], "description": "Tier complexity" }
       }
     }
   }

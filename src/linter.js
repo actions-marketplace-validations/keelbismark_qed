@@ -91,6 +91,18 @@ class QedLinter {
     });
   }
 
+  isExcludedPath(filePath) {
+    const relative = path.relative(this.targetDir, filePath);
+    const parts = relative.split(path.sep);
+    const activeExcludes = new Set([...DEFAULT_EXCLUDES, ...(this.config.excludeDirs || [])]);
+    return parts.some((name, index) => {
+      if (name.startsWith(".") && name !== ".env.example" && name !== ".github") return true;
+      if (activeExcludes.has(name)) return true;
+      const partialPath = parts.slice(0, index + 1).join(path.sep);
+      return this.config.ignorePatterns.some((pattern) => matchesGlob(partialPath, pattern));
+    });
+  }
+
   collectSourceFiles(dir = this.targetDir) {
     let entries;
     try {

@@ -16,8 +16,10 @@
     "node_modules/**",
     ".next/**",
     ".nuxt/**",
-    ".turbo/**"
+    ".turbo/**",
+    "plugins/qed/hooks/runtime-check.cjs"
   ],
+  "excludeDirs": ["adapters"],
   "rules": {
     "QED001": "error",
     "QED002": "error",
@@ -31,6 +33,9 @@
     "QED010": "error",
     "QED011": "error",
     "QED012": "error",
-    "QED013": "warn"
+    "QED013": "warn",
+    "QED014": "error",
+    "QED015": "error",
+    "QED016": "error"
   }
 }

@@ -16,7 +16,7 @@
 set -euo pipefail
 
 # >>> QED-GENERATED-MANIFEST (edit harnesses.json, then run: node scripts/build-adapters.js) >>>
-QED_VERSION="1.1.0"
+QED_VERSION="1.1.1"
 QED_HARNESSES="antigravity gemini cursor claude cline roo windsurf copilot codex deepseek opencode aider kimi pi hermes muse devin droid grok qwen"
 qed_resolve_harness() {
     case "$1" in

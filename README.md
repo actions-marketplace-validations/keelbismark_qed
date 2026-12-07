@@ -185,6 +185,16 @@ Runtime hooks require the adapter and its runtime check script to be installed a
 | `pi` | Post-Edit and Stop/settle are **best effort**: warning/continuation, not a hard veto. Real-session delivery is not established by the automated tests. |
 | Other 16 harnesses | **Backlog / TODO** for runtime hooks. Static adapters and the `qed verify` / `qed receipt` CLI remain available. |
 
+### v1.1.0 Rollout & Upcoming Workflows
+
+The CLI features are available now; the agent-facing instructions are not yet uniformly updated. The following is backlog, not a release schedule:
+
+| Area | Current status / upcoming work |
+| :--- | :--- |
+| Workflows and skills | Windsurf workflows, Copilot and Continue prompts, Claude commands, Cursor rules and `core/skills/` still need guidance for the `qed verify` → `qed receipt` → `qed handoff` chain. Existing verification instructions often prescribe manual checks and diff review instead. |
+| Scoped checks and rules | Bring diff/baseline flags and QED013–QED016 into relevant instructions; a manual `git diff` or test baseline is not the CLI's scoped check or findings baseline. |
+| Runtime hooks | The four integrations and their limitations are listed above. The other 16 remain backlog: `antigravity`, `gemini`, `cursor`, `cline`, `roo`, `windsurf`, `copilot`, `codex`, `deepseek`, `aider`, `kimi`, `muse`, `devin`, `droid`, `grok`, `qwen`. They have static adapters and CLI access, not an established runtime integration. Antigravity contains mirrored hook files, but its global catalog entry omits the runtime-check scripts; host activation is not established. |
+
 ## One standard, multiple environments
 
 ![Engineering standards guide agent adapters; the CLI checks selected rules.](assets/framework.svg)

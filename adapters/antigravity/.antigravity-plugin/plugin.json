@@ -1,7 +1,7 @@
 {
   "name": "qed",
   "displayName": "Q.E.D. Engineering Standard",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "High-Assurance Engineering Standard (Quod Erat Demonstrandum: Evidence Before Assertions). Enforces Mode A, Zero Speculation, Reconnaissance Walk, and Mechanical Gates.",
   "logo": "https://raw.githubusercontent.com/keelbismark/qed/main/assets/qed-badge.svg",
   "suggestedPrompts": [

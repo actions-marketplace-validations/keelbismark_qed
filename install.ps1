@@ -19,7 +19,7 @@ param (
 )
 
 # >>> QED-GENERATED-MANIFEST (edit harnesses.json, then run: node scripts/build-adapters.js) >>>
-$QedVersion = "1.1.0"
+$QedVersion = "1.1.1"
 $QedHarnesses = @("antigravity", "gemini", "cursor", "claude", "cline", "roo", "windsurf", "copilot", "codex", "deepseek", "opencode", "aider", "kimi", "pi", "hermes", "muse", "devin", "droid", "grok", "qwen")
 $QedAliases = @{
     "gemini-cli" = "gemini"

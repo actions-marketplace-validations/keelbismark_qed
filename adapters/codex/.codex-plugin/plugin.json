@@ -1,6 +1,6 @@
 {
   "name": "qed",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "An engineering discipline framework for OpenAI Codex agents: Blast Radius analysis, Search Before You Create, and Ironclad TDD.",
   "author": {
     "name": "Q.E.D. Engineering Team",

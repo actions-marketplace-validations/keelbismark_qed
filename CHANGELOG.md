@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.1] - 2026-12-07
+
+### Fixed
+- Run the full JavaScript test suite in CI and preserve executable script permissions and LF hook wrappers.
+- Bind binary-safe tree hashes to HEAD; prevent verification TOCTOU and write atomic, strict receipts. Stop hooks fail closed after failed verification or unverified code changes.
+- Make `clean --dry-run` safe and protect user files and hooks from unintended removal or replacement.
+- Correct scoped Git checks in subdirectories, separate JavaScript and Python package managers, enable `stack.customRules`, and fail closed on invalid CLI configuration.
+- Harden `ci`, `exec` and `update`; resolve hook paths correctly in Git worktrees and respect `core.hooksPath`.
+- Include QED014–QED016 in configuration schemas and generated defaults; document v1.1.0 workflow rollout status in the READMEs.
+
 ## [1.1.0] - 2026-12-07
 
 ### Added

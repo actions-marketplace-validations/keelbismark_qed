@@ -262,15 +262,15 @@ function main() {
   for (const [rel, expected] of outputs) {
     const target = abs(rel);
     const current = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null;
-    const forceCrlf = rel.endsWith("/hooks/run-hook.cmd");
-    if (current !== null && normalizeEol(current) === normalizeEol(expected)) continue;
+    const hookWrapper = path.posix.basename(rel) === "run-hook.cmd";
+    if (current !== null && (hookWrapper ? current === normalizeEol(expected) : normalizeEol(current) === normalizeEol(expected))) continue;
     stale++;
     if (check) {
       console.error(`Generated artifact is stale: ${rel}`);
       continue;
     }
-    // Respect the repository's Windows command-script EOL contract.
-    const crlf = forceCrlf || (current !== null && usesCrlf(current));
+    // The Batch/POSIX-sh wrapper must always use LF; preserve other artifacts' EOLs.
+    const crlf = !hookWrapper && current !== null && usesCrlf(current);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, withEol(expected, crlf), "utf8");
     process.stdout.write(`Generated ${rel}\n`);

@@ -56,6 +56,24 @@ test("runtime hook checks edited code and gates stale receipts", (t) => {
   assert.match(stale.stdout + stale.stderr, /qed verify/i);
 });
 
+test("all hook wrapper copies use LF line endings", () => {
+  const root = path.resolve(__dirname, "..");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "harnesses.json"), "utf8"));
+  const hooks = manifest.canonical.hooks;
+  const wrappers = new Set([hooks.source, ...hooks.targets].map((dir) => path.join(dir, "run-hook.cmd")));
+  function findWrappers(dir) {
+    for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+      const rel = path.join(dir, entry.name);
+      if (entry.isDirectory()) findWrappers(rel);
+      else if (entry.name === "run-hook.cmd") wrappers.add(rel);
+    }
+  }
+  for (const dir of ["core/hooks", "adapters", "plugins"]) findWrappers(dir);
+  for (const rel of wrappers) {
+    assert.equal(fs.readFileSync(path.join(root, rel)).includes(0x0d), false, `${rel} contains CR`);
+  }
+});
+
 test("cross-platform hook wrapper runs on Unix", { skip: process.platform === "win32" }, (t) => {
   const dir = fixture(t);
   const wrapper = path.join(__dirname, "../core/hooks/run-hook.cmd");

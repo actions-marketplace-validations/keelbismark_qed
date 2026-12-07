@@ -1,3 +1,4 @@
 * text=auto eol=lf
 *.ps1 text eol=crlf
-*.cmd text eol=crlf
+# Batch/POSIX-sh polyglot: Unix shells require LF.
+run-hook.cmd text eol=lf

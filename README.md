@@ -1,14 +1,12 @@
-![Q.E.D. — Evidence before assertions.](assets/banner.svg)
+<picture>
+  <img src="assets/banner.svg" width="100%" alt="Q.E.D. — engineering standards and mechanical verification. Evidence before assertions.">
+</picture>
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
+**Engineering rules and a mechanical verification gate for AI-assisted development.** Q.E.D. helps make expectations explicit and checks a practical subset of them. It has zero runtime dependencies; a clean result is evidence about those checks, not proof that the whole application is correct.
 
-# Better code needs evidence, not confidence.
+**Project** &nbsp; [CI](https://github.com/keelbismark/qed/actions/workflows/ci.yml) · [npm](https://www.npmjs.com/package/qed-standard) · [MIT](LICENSE) · [English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md)
 
-**Q.E.D. is an engineering standard and a zero-dependency CLI for AI-assisted development.** Give your coding agent explicit rules, then check a practical subset of those rules with a mechanical verification gate.
-
-[CI status](https://github.com/keelbismark/qed/actions/workflows/ci.yml) · [npm package](https://www.npmjs.com/package/qed-standard) · [MIT license](LICENSE)
-
-[Get started](#get-started) · [Guide](docs/GETTING_STARTED.md) · [How it works](#how-it-works) · [CLI reference](#cli-reference) · [Documentation](#documentation)
+**Start here** &nbsp; [Get started](#get-started) · [Guide](docs/GETTING_STARTED.md) · [How it works](#how-it-works) · [CLI reference](#cli-reference) · [Documentation](#documentation)
 
 ---
 
@@ -32,11 +30,11 @@ const response = await fetch(url, {
 
 The CLI checks for a missing timeout/signal pattern. It does **not** prove that the endpoint is secure or the response is valid: status handling, schema validation, and behavior tests still belong to your application.
 
-| Layer | What it gives you |
-| :--- | :--- |
-| **Standard** | Written engineering practices for testing, security, data, architecture, and UX. |
-| **Agent adapters** | Native instructions and configuration for 20 coding environments. |
-| **Verification CLI** | Local checks for selected anti-patterns, plus test and hook commands. |
+**Standard** &nbsp; Written engineering practices for testing, security, data, architecture, and UX.
+
+**Agent adapters** &nbsp; Native instructions and configuration for 20 coding environments.
+
+**Verification CLI** &nbsp; Local checks for selected anti-patterns, plus test and hook commands.
 
 ## Get started
 
@@ -130,14 +128,17 @@ This is a workflow the standard asks agents to follow, **not an autonomous pipel
 
 The gate detects selected patterns in supported source files. Some rules use lexical or AST analysis; they are not a complete semantic or security audit.
 
-| Area | Examples |
-| :--- | :--- |
-| Repository hygiene | Temporary root files, leftover debug statements |
-| Error and type discipline | Empty catches, loose `as any` casts |
-| Resource boundaries | Requests without timeout/signal, exported unbounded maps |
-| Secrets and configuration | Hardcoded credential patterns, undocumented environment reads |
-| Interface semantics | Clickable divs, blocked paste, emoji-heavy UI chrome |
-| Database evolution | Non-concurrent `CREATE INDEX` patterns |
+**Repository hygiene** &nbsp; Temporary root files; leftover debug statements.
+
+**Error and type discipline** &nbsp; Empty catches; loose `as any` casts.
+
+**Resource boundaries** &nbsp; Requests without timeout/signal; exported unbounded maps.
+
+**Secrets and configuration** &nbsp; Hardcoded credential patterns; undocumented environment reads.
+
+**Interface semantics** &nbsp; Clickable divs; blocked paste; emoji-heavy UI chrome.
+
+**Database evolution** &nbsp; Non-concurrent `CREATE INDEX` patterns.
 
 The gate includes **QED001–QED016**: QED013 compares exported helpers with the local Atlas; QED005 also checks selected Python and Go network calls, QED014 detects Python bare `except`, QED015 flags Rust `unwrap()` patterns, and QED016 applies tier-specific complexity ceilings. Coverage is pattern-based and language-specific, not exhaustive. Configure `tier`, `stack`, `rules` and `customRules` in [`.qedrc.json`](schema/qedrc.schema.json). A clean gate is evidence about its checks, not proof that the entire application is correct.
 
@@ -145,23 +146,24 @@ The gate includes **QED001–QED016**: QED013 compares exported helpers with the
 
 After a global installation, use `qed`; from this cloned repository, use `node bin/qed-engine.js`.
 
-| Command | Purpose |
-| :--- | :--- |
-| `qed init [path]` | Onboard project: detect stack, Earned Complexity Tier, Anti-Duplication Atlas, BRIEF.md, and hooks |
-| `qed init --explore` | Onboard and display full Agent Reconnaissance Brief directly to stdout |
-| `qed check [path]` | Scan the current directory or an explicit project path |
-| `qed check --strict` | Treat warnings as failures too |
-| `qed check --json` | Produce machine-readable results |
-| `qed check --compact` | Produce concise, agent-friendly output |
-| `qed verify` | Run the gate, available typecheck and tests; record a receipt on success |
-| `qed receipt` | Check whether the receipt matches the current tree |
-| `qed handoff` | Summarize Git status, receipt, Atlas and check findings |
-| `qed test` | Run available `tests/verify-*.sh` and `tests/verify-*.ps1` suites |
-| `qed doctor` | Audit repository health, hooks, adapter drift, analysis engine, and remote CI |
-| `qed hook` | Install mechanical Git verification hooks |
-| `qed update [path]` | Synchronize installed AI agent adapters and Git hooks |
-| `qed update --global` | Synchronize global user adapters (`~/.gemini/`, `~/.claude/`, etc.) |
-| `qed tokens` | Inspect instruction token usage |
+**Project setup**
+
+- `qed init [path]` — Onboard project: detect stack, Earned Complexity Tier, Anti-Duplication Atlas, BRIEF.md, and hooks.
+- `qed init --explore` — Onboard and display the full Agent Reconnaissance Brief directly to stdout.
+- `qed clean [path] --dry-run` — Preview removal of verified Q.E.D.-owned adapter files.
+- `qed update [path]` — Synchronize installed AI agent adapters and Git hooks.
+- `qed update --global` — Synchronize global user adapters (`~/.gemini/`, `~/.claude/`, etc.).
+- `qed hook` — Install mechanical Git verification hooks.
+
+**Verification and handoff**
+
+- `qed check [path]` — Scan the current directory or an explicit project path; supports `--strict`, `--json`, `--compact`, `--changed`, `--staged`, `--base <ref>`, `--no-baseline`, `--update-baseline`, and `--baseline <path>`.
+- `qed verify` — Run the gate, available typecheck and tests; record a receipt on success.
+- `qed receipt` — Check whether the receipt matches the current tree.
+- `qed handoff` — Summarize Git status, receipt, Atlas and check findings.
+- `qed test` — Run the detected project test runner; in the Q.E.D. repository, run native unit tests and available `tests/verify-*.sh` / `tests/verify-*.ps1` suites.
+- `qed doctor` — Audit repository health, hooks, adapter drift, analysis engine, and remote CI.
+- `qed tokens` — Inspect instruction token usage.
 
 For `check`, exit code `0` means no errors (and no warnings in strict mode); a failed gate exits nonzero. PowerShell suites need PowerShell; POSIX suites need Bash. `doctor` and CI inspection have additional local-tool requirements.
 
@@ -177,23 +179,25 @@ For `check`, exit code `0` means no errors (and no warnings in strict mode); a f
 
 Runtime hooks require the adapter and its runtime check script to be installed and enabled in the host. Their behavior depends on the host's actual lifecycle; they do not replace explicit verification.
 
-| Harness | Current implementation and limitations |
-| :--- | :--- |
-| `claude` | Post-Edit and Stop gate implemented. Activation in a real session requires manual plugin enablement and verification. |
-| `hermes` | Post-Edit and `pre_verify` continuation gate implemented. Activation in a real session requires manual plugin enablement and verification. |
-| `opencode` | Post-Edit and Stop/idle are **best effort**, not a hard veto. In the live OpenCode v2.4.5 check the plugin was active, but the edit produced no automatic Q.E.D. output and Stop delivery was not confirmed. |
-| `pi` | Post-Edit and Stop/settle are **best effort**: warning/continuation, not a hard veto. Real-session delivery is not established by the automated tests. |
-| Other 16 harnesses | **Backlog / TODO** for runtime hooks. Static adapters and the `qed verify` / `qed receipt` CLI remain available. |
+**`claude`** &nbsp; Post-Edit and Stop gate implemented. Activation in a real session requires manual plugin enablement and verification.
+
+**`hermes`** &nbsp; Post-Edit and `pre_verify` continuation gate implemented. Activation in a real session requires manual plugin enablement and verification.
+
+**`opencode`** &nbsp; Post-Edit and Stop/idle are **best effort**, not a hard veto. In the live OpenCode v2.4.5 check the plugin was active, but the edit produced no automatic Q.E.D. output and Stop delivery was not confirmed.
+
+**`pi`** &nbsp; Post-Edit and Stop/settle are **best effort**: warning/continuation, not a hard veto. Real-session delivery is not established by the automated tests.
+
+**Other 16 harnesses** &nbsp; **Backlog / TODO** for runtime hooks. Static adapters and the `qed verify` / `qed receipt` CLI remain available.
 
 ### v1.1.0 Rollout & Upcoming Workflows
 
 The CLI features are available now; the agent-facing instructions are not yet uniformly updated. The following is backlog, not a release schedule:
 
-| Area | Current status / upcoming work |
-| :--- | :--- |
-| Workflows and skills | Windsurf workflows, Copilot and Continue prompts, Claude commands, Cursor rules and `core/skills/` still need guidance for the `qed verify` → `qed receipt` → `qed handoff` chain. Existing verification instructions often prescribe manual checks and diff review instead. |
-| Scoped checks and rules | Bring diff/baseline flags and QED013–QED016 into relevant instructions; a manual `git diff` or test baseline is not the CLI's scoped check or findings baseline. |
-| Runtime hooks | The four integrations and their limitations are listed above. The other 16 remain backlog: `antigravity`, `gemini`, `cursor`, `cline`, `roo`, `windsurf`, `copilot`, `codex`, `deepseek`, `aider`, `kimi`, `muse`, `devin`, `droid`, `grok`, `qwen`. They have static adapters and CLI access, not an established runtime integration. Antigravity contains mirrored hook files, but its global catalog entry omits the runtime-check scripts; host activation is not established. |
+**Workflows and skills** &nbsp; Windsurf workflows, Copilot and Continue prompts, Claude commands, Cursor rules and `core/skills/` still need guidance for the `qed verify` → `qed receipt` → `qed handoff` chain. Existing verification instructions often prescribe manual checks and diff review instead.
+
+**Scoped checks and rules** &nbsp; Bring diff/baseline flags and QED013–QED016 into relevant instructions; a manual `git diff` or test baseline is not the CLI's scoped check or findings baseline.
+
+**Runtime hooks** &nbsp; The four integrations and their limitations are listed above. The other 16 remain backlog: `antigravity`, `gemini`, `cursor`, `cline`, `roo`, `windsurf`, `copilot`, `codex`, `deepseek`, `aider`, `kimi`, `muse`, `devin`, `droid`, `grok`, `qwen`. They have static adapters and CLI access, not an established runtime integration. Antigravity contains mirrored hook files, but its global catalog entry omits the runtime-check scripts; host activation is not established.
 
 ## One standard, multiple environments
 
@@ -205,21 +209,31 @@ Adapters differ in format and native features. Use the [harness directory](docs/
 
 ## Documentation
 
-| If you want to… | Start here |
-| :--- | :--- |
-| Start from scratch (step-by-step walkthrough) | [Getting Started Guide](docs/GETTING_STARTED.md) |
-| Understand the foundational rules | [Constitution](core/CONSTITUTION.md) |
-| Configure an editor or agent | [Harness integration guide](docs/harnesses.md) |
-| Follow a complete task | [Lifecycle walkthrough](examples/full-lifecycle-walkthrough.md) |
-| Write better tests | [Testing philosophy](core/testing-philosophy.md) |
-| Handle API data safely | [Data fetching](core/data-fetching-philosophy.md) |
-| Improve security and schema changes | [Security](core/security-philosophy.md) · [Database evolution](core/database-evolution-and-migrations.md) |
-| Build useful interfaces | [Visual standard](core/visual-anti-slop-standard.md) · [Workflow ergonomics](core/workflow-ergonomics-and-affordances.md) |
-| Reverse engineer external contracts | [Reverse engineering & Grounding (REA)](core/reverse-engineering-and-grounding.md) |
-| Verify UIs visually with real browsers | [Computer-Use & Visual verification (CUA)](core/computer-use-and-visual-verification.md) |
-| Govern subagents and prevent bloat | [Subagent governance (The Leash Invariant)](core/subagent-governance-and-delegation.md) |
-| Understand evaluation results | [Methodology](docs/evals.md) · [Fixture scenarios](evals/scenarios.json) |
-| Provide context to an AI agent | [AI_README.md](AI_README.md) · [llms.txt](llms.txt) |
+**Start from scratch** &nbsp; [Getting Started Guide](docs/GETTING_STARTED.md)
+
+**Foundational rules** &nbsp; [Constitution](core/CONSTITUTION.md)
+
+**Configure an editor or agent** &nbsp; [Harness integration guide](docs/harnesses.md)
+
+**Follow a complete task** &nbsp; [Lifecycle walkthrough](examples/full-lifecycle-walkthrough.md)
+
+**Write better tests** &nbsp; [Testing philosophy](core/testing-philosophy.md)
+
+**Handle API data safely** &nbsp; [Data fetching](core/data-fetching-philosophy.md)
+
+**Improve security and schema changes** &nbsp; [Security](core/security-philosophy.md) · [Database evolution](core/database-evolution-and-migrations.md)
+
+**Build useful interfaces** &nbsp; [Visual standard](core/visual-anti-slop-standard.md) · [Workflow ergonomics](core/workflow-ergonomics-and-affordances.md)
+
+**Reverse engineer external contracts** &nbsp; [Reverse engineering & Grounding (REA)](core/reverse-engineering-and-grounding.md)
+
+**Verify UIs visually with real browsers** &nbsp; [Computer-Use & Visual verification (CUA)](core/computer-use-and-visual-verification.md)
+
+**Govern subagents and prevent bloat** &nbsp; [Subagent governance (The Leash Invariant)](core/subagent-governance-and-delegation.md)
+
+**Understand evaluation results** &nbsp; [Methodology](docs/evals.md) · [Fixture scenarios](evals/scenarios.json)
+
+**Provide context to an AI agent** &nbsp; [AI_README.md](AI_README.md) · [llms.txt](llms.txt)
 
 ### About the evaluation
 

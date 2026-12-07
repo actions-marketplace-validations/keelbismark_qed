@@ -7,7 +7,8 @@ const { spawnSync } = require("node:child_process");
 const { colors, print, readTextSafe, getPackageVersion } = require("../output");
 const { getInstalledAdapters } = require("../init/catalog");
 const { fileSha256 } = require("../init/hash");
-const { installGitHooks } = require("./hooks");
+const { installGitHooks, resolveGitPaths } = require("./hooks");
+const { safeFile, matchesCatalog } = require("../init/safety");
 
 function isNewerVersion(remote, current) {
   const rParts = remote.split(".").map((n) => parseInt(n, 10) || 0);
@@ -69,19 +70,24 @@ function pickSource(item, qedRoot) {
 function refreshInstalled(baseDir, options, qedRoot) {
   const installed = getInstalledAdapters(baseDir, options);
   let updatedCount = 0;
+  let failedCount = 0;
   for (const item of installed) {
+    if (!safeFile(baseDir, item.relPath) || (!options.force && !matchesCatalog(item.fullTarget, item.candidates))) {
+      print(colors.yellow(`  [!] Preserved modified or unsafe adapter: ${item.relPath} (use --force for modified files)`));
+      continue;
+    }
     const source = pickSource(item, qedRoot);
     const fullSrc = path.join(qedRoot, source.src);
-    if (!fs.existsSync(fullSrc)) continue;
     try {
       fs.copyFileSync(fullSrc, item.fullTarget);
       print(`  ${colors.green("[+]")} Synchronized ${colors.bold(item.relPath)} ${colors.gray(`(${source.harness}, ${source.edition})`)}`);
       updatedCount++;
     } catch (err) {
       print(`  ${colors.red("✗")} Failed to copy ${item.relPath}: ${err.message}`);
+      failedCount++;
     }
   }
-  return { installed, updatedCount };
+  return { installed, updatedCount, failedCount };
 }
 
 function runUpdate(targetDir, options = {}) {
@@ -97,7 +103,7 @@ function runUpdate(targetDir, options = {}) {
   const baseDir = isGlobal ? os.homedir() : path.resolve(targetDir);
   print(colors.gray(isGlobal ? `Target: Global User Environments (${baseDir})\n` : `Target: ${baseDir}\n`));
 
-  const { installed, updatedCount } = refreshInstalled(baseDir, { global: isGlobal }, qedRoot);
+  const { installed, updatedCount, failedCount } = refreshInstalled(baseDir, { global: isGlobal, force: options.force }, qedRoot);
   if (installed.length === 0) {
     if (isGlobal) {
       print(colors.yellow("! No Q.E.D. adapters detected in the global user profile."));
@@ -111,17 +117,20 @@ function runUpdate(targetDir, options = {}) {
   }
 
   if (!isGlobal) {
-    const gitDir = path.join(baseDir, ".git");
-    if (fs.existsSync(gitDir)) {
-      installGitHooks(path.join(gitDir, "hooks"));
-      print(`  ${colors.green("[+]")} Refreshed mechanical git hooks (.git/hooks/pre-commit & pre-push)`);
+    const gitPaths = resolveGitPaths(baseDir);
+    if (gitPaths) {
+      installGitHooks(gitPaths.hooksDir, { ...options, excludePath: gitPaths.excludePath });
     }
   }
 
   const scopeLabel = isGlobal ? "global adapter file(s)" : "adapter file(s)";
-  print(colors.green(`\n✓ Synchronized ${updatedCount} ${scopeLabel} to Q.E.D. v${currentVer}.`));
+  if (failedCount) {
+    print(colors.red(`\n✗ Synchronized ${updatedCount} ${scopeLabel}; ${failedCount} copy operation(s) failed.`));
+  } else {
+    print(colors.green(`\n✓ Synchronized ${updatedCount} ${scopeLabel} to Q.E.D. v${currentVer}.`));
+  }
   checkNpmUpdate(currentVer);
-  return 0;
+  return failedCount ? 1 : 0;
 }
 
 module.exports = {

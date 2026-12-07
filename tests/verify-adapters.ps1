@@ -457,8 +457,10 @@ Set-Content -Path (Join-Path $updateTestDir "GEMINI.md") -Value "# Old Adapter w
 $enginePath = Join-Path $repoRoot "bin\qed-engine.js"
 
 & node $enginePath update $updateTestDir | Out-Null
+$preservedContent = Get-Content -Path (Join-Path $updateTestDir "GEMINI.md") -Raw
+& node $enginePath update $updateTestDir --force | Out-Null
 $updatedContent = Get-Content -Path (Join-Path $updateTestDir "GEMINI.md") -Raw
-if ($updatedContent -match "Leash Invariant" -and $updatedContent -match "TRIGGER DIRECTIVE") {
+if ($preservedContent.Trim() -eq "# Old Adapter without invariants" -and $updatedContent -match "Leash Invariant" -and $updatedContent -match "TRIGGER DIRECTIVE") {
     Write-Host "  [PASS] qed-update-synchronization (GEMINI.md refreshed with priming & trigger directives)" -ForegroundColor Green
     $results += [PSCustomObject]@{ Test = "qed-update"; Status = "PASS" }
 } else {
@@ -474,7 +476,8 @@ Set-Content -Path (Join-Path $initTestDir "package.json") -Value '{"name":"init-
 Set-Content -Path (Join-Path $initTestDir "README.md") -Value "# Init Demo Repo`nProject details here.`n"
 New-Item -ItemType Directory -Path (Join-Path $initTestDir "src\utils") -Force | Out-Null
 Set-Content -Path (Join-Path $initTestDir "src\utils\math.js") -Value "export function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }"
-New-Item -ItemType Directory -Path (Join-Path $initTestDir ".git\hooks") -Force | Out-Null
+& git init -q $initTestDir
+if ($LASTEXITCODE -ne 0) { throw "Failed to initialize onboarding test repository" }
 
 & node $enginePath init --badge --harness cursor $initTestDir | Out-Null
 
@@ -533,11 +536,14 @@ if (-not $hasSpam -and (Test-Path (Join-Path $cleanTestDir ".qed")) -and (Test-P
 
 # Test qed clean functionality
 New-Item -ItemType Directory -Path (Join-Path $cleanTestDir ".cursor-plugin") -Force | Out-Null
-Set-Content -Path (Join-Path $cleanTestDir ".cursorrules") -Value "test"
+Set-Content -Path (Join-Path $cleanTestDir ".cursorrules") -Value "user rules"
+Copy-Item (Join-Path $repoRoot "adapters/antigravity/GEMINI.md") (Join-Path $cleanTestDir "GEMINI.md")
+& node $enginePath clean $cleanTestDir --dry-run | Out-Null
+$dryRunPreserved = Test-Path (Join-Path $cleanTestDir "GEMINI.md")
 & node $enginePath clean $cleanTestDir | Out-Null
 
-if (-not (Test-Path (Join-Path $cleanTestDir ".cursorrules")) -and -not (Test-Path (Join-Path $cleanTestDir ".cursor-plugin")) -and (Test-Path (Join-Path $cleanTestDir ".qed"))) {
-    Write-Host "  [PASS] qed-clean-prune (Successfully pruned stray adapter clutter)" -ForegroundColor Green
+if ($dryRunPreserved -and (Get-Content (Join-Path $cleanTestDir ".cursorrules") -Raw).Trim() -eq "user rules" -and (Test-Path (Join-Path $cleanTestDir ".cursor-plugin")) -and -not (Test-Path (Join-Path $cleanTestDir "GEMINI.md")) -and (Test-Path (Join-Path $cleanTestDir ".qed"))) {
+    Write-Host "  [PASS] qed-clean-prune (Removed verified adapter and preserved user files)" -ForegroundColor Green
     $results += [PSCustomObject]@{ Test = "qed-clean-prune"; Status = "PASS" }
 } else {
     Write-Host "  [FAIL] qed-clean-prune (Failed to prune adapter clutter)" -ForegroundColor Red

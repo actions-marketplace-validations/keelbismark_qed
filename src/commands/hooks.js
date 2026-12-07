@@ -2,6 +2,18 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+
+function resolveGitPaths(targetDir) {
+  const cwd = path.resolve(targetDir);
+  const resolve = (gitPath) => {
+    const result = spawnSync("git", ["rev-parse", "--git-path", gitPath], { cwd, encoding: "utf8", windowsHide: true });
+    return result.status === 0 && result.stdout.trim() ? path.resolve(cwd, result.stdout.trim()) : null;
+  };
+  const hooksDir = resolve("hooks");
+  const excludePath = resolve("info/exclude");
+  return hooksDir && excludePath ? { hooksDir, excludePath } : null;
+}
 const { colors, print, printErr } = require("../output");
 
 function buildHookScript(title, subcommand, blockMsg, includePsTestsFallback = false) {
@@ -55,10 +67,20 @@ function writeExecutableHook(filePath, content) {
   }
 }
 
-function installGitHooks(hooksDir) {
+function installGitHooks(hooksDir, options = {}) {
+  for (const dir of [path.dirname(path.resolve(hooksDir)), path.resolve(hooksDir)]) {
+    try {
+      if (fs.lstatSync(dir).isSymbolicLink()) {
+        print(colors.yellow(`  [!] Preserved symlink directory: ${dir}`));
+        return;
+      }
+    } catch (err) {
+      if (err.code !== "ENOENT") throw err;
+    }
+  }
   // Keep generated receipt state local without changing the project's .gitignore.
   const gitDir = path.dirname(path.resolve(hooksDir));
-  const excludePath = path.join(gitDir, "info", "exclude");
+  const excludePath = options.excludePath || path.join(gitDir, "info", "exclude");
   fs.mkdirSync(path.dirname(excludePath), { recursive: true });
   let exclude = "";
   try {
@@ -81,7 +103,21 @@ function installGitHooks(hooksDir) {
     "Commit BLOCKED by Q.E.D. Mechanical Verification Gate.",
     false
   );
-  writeExecutableHook(path.join(hooksDir, "pre-commit"), preCommitScript);
+  const install = (name, script) => {
+    const hook = path.join(hooksDir, name);
+    try {
+      const stat = fs.lstatSync(hook);
+      if (stat.isSymbolicLink() || !stat.isFile() || (!options.force && fs.readFileSync(hook, "utf8") !== script)) {
+        print(colors.yellow(`  [!] Preserved existing hook: ${hook}`));
+        return;
+      }
+    } catch (err) {
+      if (err.code !== "ENOENT") throw err;
+    }
+    writeExecutableHook(hook, script);
+    print(colors.green(`  [+] Installed hook: ${hook}`));
+  };
+  install("pre-commit", preCommitScript);
 
   const prePushScript = buildHookScript(
     "Running Q.E.D. Pre-Push Test Gate...",
@@ -89,23 +125,22 @@ function installGitHooks(hooksDir) {
     "Push BLOCKED by Q.E.D. Test Verification Gate.",
     true
   );
-  writeExecutableHook(path.join(hooksDir, "pre-push"), prePushScript);
+  install("pre-push", prePushScript);
 }
 
-function runHookCommand(targetDir) {
-  const gitDir = path.join(path.resolve(targetDir), ".git");
-  const hooksDir = path.join(gitDir, "hooks");
-  if (!fs.existsSync(gitDir)) {
-    printErr(colors.red("Error: No .git directory found. Cannot install hooks."));
+function runHookCommand(targetDir, options = {}) {
+  const gitPaths = resolveGitPaths(targetDir);
+  if (!gitPaths) {
+    printErr(colors.red("Error: Not a git repository or unable to resolve git paths. Cannot install hooks."));
     return 1;
   }
-  installGitHooks(hooksDir);
-  print(colors.green(`[+] Installed Q.E.D. hooks: pre-commit & pre-push to ${hooksDir}`));
+  installGitHooks(gitPaths.hooksDir, { ...options, excludePath: gitPaths.excludePath });
   return 0;
 }
 
 module.exports = {
   buildHookScript,
+  resolveGitPaths,
   installGitHooks,
   runHookCommand,
 };

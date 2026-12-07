@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const generated = require("./catalog.generated.json");
+const { safeFile } = require("./safety");
 
 const ADAPTER_CATALOG = Object.fromEntries(generated.harnesses.map(({ id, ...entry }) => [id, entry]));
 const HARNESS_ALIASES = generated.aliases;
@@ -34,7 +35,7 @@ function getInstalledAdapters(targetDir, options = {}) {
         if (scope === "local" && PROJECT_OWNED_FILES.has(relPath)) continue;
         const fullTarget = path.join(targetDir, relPath);
         if (!found.has(relPath)) {
-          if (!fs.existsSync(fullTarget) || !fs.statSync(fullTarget).isFile()) continue;
+          if (!safeFile(targetDir, relPath) || !fs.existsSync(fullTarget) || !fs.statSync(fullTarget).isFile()) continue;
           found.set(relPath, { name: path.basename(relPath), relPath, fullTarget, harness, candidates: [] });
         }
         const item = found.get(relPath);

@@ -47,7 +47,7 @@ test("runtime hook checks edited code and gates stale receipts", (t) => {
   assert.notEqual(bad.status, 0);
   assert.match(bad.stdout + bad.stderr, /QED002|console/i);
   fs.writeFileSync(file, "const value = 1;\n");
-  assert.equal(invoke({ hook_event_name: "Stop" }).status, 0);
+  assert.equal(invoke({ hook_event_name: "Stop" }).status, 2);
   assert.equal(qed(dir, "verify").status, 0);
   assert.equal(invoke({ hook_event_name: "Stop" }).status, 0);
   fs.appendFileSync(file, "// changed\n");
@@ -80,7 +80,7 @@ test("cross-platform hook wrapper runs on Unix", { skip: process.platform === "w
   const result = spawnSync("bash", [wrapper, "runtime-check"], {
     cwd: dir, input: JSON.stringify({ hook_event_name: "Stop" }), encoding: "utf8",
   });
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 2, result.stderr);
 });
 
 test("post-edit skips missing paths and non-code files without invoking a runner", (t) => {
@@ -169,29 +169,113 @@ test("receipt is valid until a tracked or untracked file changes", (t) => {
   assert.equal(qed(dir, "receipt").status, 1);
 });
 
-test("failed verification removes any earlier receipt", (t) => {
+test("verify rejects a tree modified by a successful test", (t) => {
+  const dir = fixture(t, { test: "node -e \"require('fs').appendFileSync('sample.js', '// changed during test\\n')\"" });
+  fs.mkdirSync(path.dirname(receiptPath(dir)), { recursive: true });
+  fs.writeFileSync(receiptPath(dir), "old receipt");
+  const result = qed(dir, "verify", "--json");
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /changed during verification/i);
+  assert.equal(JSON.parse(fs.readFileSync(receiptPath(dir), "utf8")).status, "failed");
+  assert.equal(qed(dir, "receipt").status, 1);
+});
+
+test("stop fails closed when a receipt exists but the runner is unavailable", (t) => {
+  const dir = fixture(t);
+  const script = path.join(dir, "hook.cjs");
+  fs.copyFileSync(path.join(__dirname, "../core/hooks/runtime-check.cjs"), script);
+  fs.mkdirSync(path.dirname(receiptPath(dir)), { recursive: true });
+  fs.writeFileSync(receiptPath(dir), "{}");
+  const result = spawnSync(process.execPath, [script, JSON.stringify({ hook_event_name: "Stop" })], {
+    cwd: dir, env: { ...process.env, PATH: "" }, encoding: "utf8",
+  });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /runner unavailable/i);
+});
+
+test("stop allows a clean Git tree without a receipt, but blocks code changes and failed markers", (t) => {
+  const dir = fixture(t);
+  const hook = path.join(dir, "runtime-check.cjs");
+  fs.copyFileSync(path.join(__dirname, "../core/hooks/runtime-check.cjs"), hook);
+  const git = (...args) => {
+    const result = spawnSync("git", args, { cwd: dir, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  const stop = () => spawnSync(process.execPath, [hook, JSON.stringify({ hook_event_name: "Stop" })], { cwd: dir, encoding: "utf8" });
+  git("init", "-q");
+  git("add", "package.json", "sample.js", "runtime-check.cjs");
+  git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture");
+  assert.equal(stop().status, 0);
+  if (process.platform !== "win32") {
+    const bin = path.join(dir, "node_modules", "git-only");
+    fs.mkdirSync(bin, { recursive: true });
+    const gitPath = spawnSync("which", ["git"], { encoding: "utf8" }).stdout.trim();
+    fs.symlinkSync(gitPath, path.join(bin, "git"));
+    const clean = spawnSync(process.execPath, [hook, JSON.stringify({ hook_event_name: "Stop" })], { cwd: dir, env: { ...process.env, PATH: bin }, encoding: "utf8" });
+    assert.equal(clean.status, 0, clean.stderr);
+  }
+  fs.writeFileSync(path.join(dir, "notes.txt"), "documentation\n");
+  assert.equal(stop().status, 0);
+  fs.appendFileSync(path.join(dir, "sample.js"), "// modified\n");
+  assert.equal(stop().status, 2);
+  git("add", "sample.js");
+  assert.equal(stop().status, 2);
+  git("reset", "--hard", "-q", "HEAD");
+  fs.writeFileSync(path.join(dir, "new.js"), "module.exports = 1;\n");
+  assert.equal(stop().status, 2);
+  fs.rmSync(path.join(dir, "new.js"));
+  fs.mkdirSync(path.dirname(receiptPath(dir)), { recursive: true });
+  fs.writeFileSync(receiptPath(dir), JSON.stringify({ status: "passed", treeHash: "stale" }));
+  assert.equal(stop().status, 0);
+  fs.writeFileSync(receiptPath(dir), JSON.stringify({ status: "failed" }));
+  assert.equal(stop().status, 2);
+});
+
+test("receipt rejects malformed, failed, and partial verification records", (t) => {
+  const dir = fixture(t);
+  assert.equal(qed(dir, "verify").status, 0);
+  const original = JSON.parse(fs.readFileSync(receiptPath(dir), "utf8"));
+  assert.equal(original.status, "passed");
+  assert.ok(original.commands.every((step) => !("stdout" in step) && !("stderr" in step) && Number.isSafeInteger(step.durationMs)));
+  for (const change of [
+    { status: "failed" }, { version: 2 }, { commands: [] },
+    { commands: [{ name: "check", command: "x", status: 1 }, { name: "test", command: "x", status: 0 }] },
+    { scope: { ...original.scope, changed: true } }, { scope: { ...original.scope, staged: true } },
+    { scope: { ...original.scope, base: "main" } }, { strict: "yes" },
+  ]) {
+    fs.writeFileSync(receiptPath(dir), JSON.stringify({ ...original, ...change }));
+    assert.equal(qed(dir, "receipt", "--quiet").status, 1, JSON.stringify(change));
+  }
+  fs.writeFileSync(receiptPath(dir), JSON.stringify(original));
+  assert.equal(qed(dir, "receipt", "--quiet").status, 0);
+});
+
+test("failed verification replaces any earlier receipt with a failed marker", (t) => {
   const dir = fixture(t, { test: "node -e \"process.exit(1)\"" });
   fs.mkdirSync(path.dirname(receiptPath(dir)), { recursive: true });
   fs.writeFileSync(receiptPath(dir), JSON.stringify({ version: 1, treeHash: "old" }));
   const result = qed(dir, "verify");
   assert.equal(result.status, 1);
-  assert.equal(fs.existsSync(receiptPath(dir)), false);
+  assert.equal(JSON.parse(fs.readFileSync(receiptPath(dir), "utf8")).status, "failed");
+  assert.equal(qed(dir, "receipt").status, 1);
 });
 
-test("failed lint removes any earlier receipt", (t) => {
+test("failed lint replaces any earlier receipt with a failed marker", (t) => {
   const dir = fixture(t);
   fs.mkdirSync(path.dirname(receiptPath(dir)), { recursive: true });
   fs.writeFileSync(receiptPath(dir), JSON.stringify({ version: 1, treeHash: "old" }));
   fs.writeFileSync(path.join(dir, "debug_bad.js"), "module.exports = 1;\n");
   const result = qed(dir, "verify", "--strict");
   assert.equal(result.status, 1);
-  assert.equal(fs.existsSync(receiptPath(dir)), false);
+  assert.equal(JSON.parse(fs.readFileSync(receiptPath(dir), "utf8")).status, "failed");
+  assert.equal(qed(dir, "receipt").status, 1);
 });
 
 test("verify runs package typecheck script and tsconfig fallback", (t) => {
-  const scriptDir = fixture(t, { test: "node -e \"process.exit(0)\"", typecheck: "node -e \"require('fs').writeFileSync('typecheck-ran', 'yes')\"" });
+  const scriptDir = fixture(t, { test: "node -e \"process.exit(0)\"", typecheck: "node -e \"require('fs').writeFileSync('node_modules/typecheck-ran', 'yes')\"" });
+  fs.mkdirSync(path.join(scriptDir, "node_modules"));
   assert.equal(qed(scriptDir, "verify").status, 0);
-  assert.equal(fs.readFileSync(path.join(scriptDir, "typecheck-ran"), "utf8"), "yes");
+  assert.equal(fs.readFileSync(path.join(scriptDir, "node_modules/typecheck-ran"), "utf8"), "yes");
 
   const parentDir = fixture(t);
   const configDir = path.join(parentDir, "project with spaces");
@@ -201,11 +285,11 @@ test("verify runs package typecheck script and tsconfig fallback", (t) => {
   fs.mkdirSync(path.join(configDir, "node_modules", ".bin"), { recursive: true });
   const windows = process.platform === "win32";
   const tsc = path.join(configDir, "node_modules", ".bin", windows ? "tsc.cmd" : "tsc");
-  fs.writeFileSync(tsc, windows ? "@echo off\r\necho typecheck-fallback-ran>fallback-ran\r\nexit /b 0\r\n" : "#!/bin/sh\nprintf 'typecheck-fallback-ran\\n' > fallback-ran\nexit 0\n");
+  fs.writeFileSync(tsc, windows ? "@echo off\r\necho typecheck-fallback-ran>node_modules\\fallback-ran\r\nexit /b 0\r\n" : "#!/bin/sh\nprintf 'typecheck-fallback-ran\\n' > node_modules/fallback-ran\nexit 0\n");
   if (!windows) fs.chmodSync(tsc, 0o755);
   const result = qed(configDir, "verify");
   assert.equal(result.status, 0, result.stderr + result.stdout);
-  assert.equal(fs.readFileSync(path.join(configDir, "fallback-ran"), "utf8").trim(), "typecheck-fallback-ran");
+  assert.equal(fs.readFileSync(path.join(configDir, "node_modules", "fallback-ran"), "utf8").trim(), "typecheck-fallback-ran");
 });
 
 test("receipt tracks staged, unstaged and untracked Git changes", (t) => {

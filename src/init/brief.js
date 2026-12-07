@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { colors, print, readTextSafe } = require("../output");
 const { ADAPTER_CATALOG, PROJECT_OWNED_FILES, getInstallFiles } = require("./catalog");
+const { safeFile } = require("./safety");
 
 function generateProjectBrief(targetDir, stack, complexity, helpers, harnesses) {
   const briefLines = [
@@ -162,7 +163,7 @@ function injectReadmeBadge(targetDir) {
 
 function writeQedrc(targetDir, stack, complexity, options = {}) {
   const configPath = path.join(targetDir, ".qedrc.json");
-  if (fs.existsSync(configPath) && !options.force) {
+  if (!safeFile(targetDir, ".qedrc.json") || (fs.existsSync(configPath) && !options.force)) {
     return { created: false, path: configPath };
   }
 
@@ -189,6 +190,9 @@ function writeQedrc(targetDir, stack, complexity, options = {}) {
       QED011: "error",
       QED012: "error",
       QED013: "warn",
+      QED014: "error",
+      QED015: "error",
+      QED016: "error",
     },
   };
 
@@ -206,7 +210,14 @@ function installMatchingAdapters(targetDir, harnesses, options = {}) {
       const fullDest = path.join(targetDir, file.dest);
       if (!fs.existsSync(fullSrc)) continue;
       // Never clobber a project's own package.json / index.js with adapter scaffolding.
-      if (!options.global && PROJECT_OWNED_FILES.has(file.dest) && fs.existsSync(fullDest)) continue;
+      if (!safeFile(targetDir, file.dest)) {
+        print(colors.yellow(`  [!] Preserved symlink destination: ${file.dest}`));
+        continue;
+      }
+      if (fs.existsSync(fullDest) && (!options.force || (!options.global && PROJECT_OWNED_FILES.has(file.dest)))) {
+        print(colors.yellow(`  [!] Preserved existing: ${file.dest} (use --force to overwrite)`));
+        continue;
+      }
 
       fs.mkdirSync(path.dirname(fullDest), { recursive: true });
       fs.copyFileSync(fullSrc, fullDest);

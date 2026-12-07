@@ -20,59 +20,39 @@ const {
   writeQedrc,
   installMatchingAdapters,
 } = require("../init/brief");
-const { installGitHooks } = require("./hooks");
+const { installGitHooks, resolveGitPaths } = require("./hooks");
+const { getInstalledAdapters } = require("../init/catalog");
+const { safeFile, matchesCatalog } = require("../init/safety");
 
-function runClean(targetDir) {
+function runClean(targetDir, options = {}) {
   const absTarget = path.resolve(targetDir);
-  print(`\n==========================================================`);
-  print(` Q.E.D. Root Hygiene & Adapter Pruning Engine`);
-  print(` Evidence Before Assertions`);
-  print(`==========================================================`);
-  print(`Target: ${absTarget}\n`);
-
-  const STRAY_DIRS = [
-    ".antigravity-plugin", ".claude-plugin", ".cursor-plugin", ".codex-plugin",
-    ".hermes-plugin", ".muse-plugin", ".devin-plugin", ".grok-plugin",
-    ".cursor", ".claude", ".gemini", ".droid", ".kimi", ".pi", ".windsurf", ".opencode",
-  ];
-  const STRAY_FILES = [
-    ".cursorrules", "AGENTS.md", "CLAUDE.md", "CODEX.md", "GEMINI.md",
-    "DEEPSEEK.md", ".deepseekrules", ".clinerules", ".roomodes", ".windsurfrules",
-    "KIMI.md", ".kimirules", "PI.md", "HERMES.md", "MUSE.md", "DEVIN.md",
-    "DROID.md", "GROK.md", "QWEN.md", "opencode.json", ".aider.conf.yml", ".aider.conventions.md",
-  ];
-
-  let prunedCount = 0;
-  for (const d of STRAY_DIRS) {
-    const fullPath = path.join(absTarget, d);
-    if (!fs.existsSync(fullPath)) continue;
-    try {
-      fs.rmSync(fullPath, { recursive: true, force: true });
-      print(colors.yellow(`  [-] Pruned directory: ${d}/`));
-      prunedCount++;
-    } catch (err) {
-      print(colors.red(`  [!] Failed to prune ${d}/: ${err.message}`));
+  const installed = getInstalledAdapters(absTarget);
+  let count = 0;
+  for (const item of installed) {
+    if (!safeFile(absTarget, item.relPath) || !matchesCatalog(item.fullTarget, item.candidates)) {
+      print(colors.yellow(`  [!] Preserved unrecognized or modified: ${item.relPath}`));
+      continue;
     }
-  }
-
-  for (const f of STRAY_FILES) {
-    const fullPath = path.join(absTarget, f);
-    if (!fs.existsSync(fullPath)) continue;
-    try {
-      fs.unlinkSync(fullPath);
-      print(colors.yellow(`  [-] Pruned file: ${f}`));
-      prunedCount++;
-    } catch (err) {
-      print(colors.red(`  [!] Failed to prune ${f}: ${err.message}`));
+    if (options.dryRun) {
+      print(`  [DRY RUN] Would remove: ${item.relPath}`);
+    } else {
+      fs.unlinkSync(item.fullTarget);
+      let parent = path.dirname(item.fullTarget);
+      while (parent !== absTarget && parent.startsWith(absTarget + path.sep)) {
+        try {
+          fs.rmdirSync(parent);
+        } catch (err) {
+          if (err.code === "ENOTEMPTY" || err.code === "EEXIST" || err.code === "ENOENT") break;
+          throw err;
+        }
+        parent = path.dirname(parent);
+      }
+      print(`  [-] Removed: ${item.relPath}`);
     }
+    count++;
   }
-
-  if (prunedCount === 0) {
-    print(colors.green("✓ Root is already pristine. Zero stray adapter clutter found."));
-  } else {
-    print(colors.green(`\n✓ Successfully pruned ${prunedCount} stray adapter artifact(s).`));
-    print(colors.gray("  Kept intact: .qed/BRIEF.md, .qedrc.json, and git hooks."));
-  }
+  print(`${options.dryRun ? "Would remove" : "Removed"} ${count} verified Q.E.D. adapter file(s).`);
+  return 0;
 }
 
 function resolveSelectedHarnesses(options, harnessProbe) {
@@ -121,6 +101,13 @@ function updateAtlasBrief(targetDir, helpers) {
 }
 
 function runInit(targetDir, options = {}) {
+  if (options.harness) {
+    const name = resolveHarnessName(options.harness);
+    if (name !== "all" && !ADAPTER_CATALOG[name]) {
+      print(colors.red(`Unknown harness: ${options.harness}`));
+      return 1;
+    }
+  }
   if (options.atlasOnly) {
     const absTarget = path.resolve(targetDir);
     const helpers = discoverAtlasEntries(absTarget);
@@ -231,13 +218,23 @@ function runInit(targetDir, options = {}) {
     print(colors.yellow("  [DRY RUN] Skipping file writes."));
   } else {
     const qedDir = path.join(absTarget, ".qed");
+    if (!safeFile(absTarget, ".qed")) {
+      print(colors.red("  [!] Refusing to write through symlink: .qed"));
+      return 1;
+    }
     fs.mkdirSync(qedDir, { recursive: true });
-    ensureReceiptIgnored(absTarget);
+    if (safeFile(absTarget, ".gitignore")) ensureReceiptIgnored(absTarget);
     const atlas = { version: 1, generatedAt: new Date().toISOString(), files: discoverAtlasEntries(absTarget) };
-    fs.writeFileSync(path.join(qedDir, "atlas.json"), JSON.stringify(atlas, null, 2) + "\n", "utf8");
-    const briefContent = generateProjectBrief(absTarget, stack, complexity, helpers, selectedHarnesses);
-    fs.writeFileSync(path.join(qedDir, "BRIEF.md"), briefContent, "utf8");
-    print(colors.green("  [+] Generated: .qed/BRIEF.md (Situational awareness armed for AI agents at Turn 0)"));
+    const atlasPath = path.join(qedDir, "atlas.json");
+    const briefPath = path.join(qedDir, "BRIEF.md");
+    if (safeFile(absTarget, ".qed/atlas.json") && (options.force || !fs.existsSync(atlasPath))) {
+      fs.writeFileSync(atlasPath, JSON.stringify(atlas, null, 2) + "\n", "utf8");
+    } else print(colors.yellow("  [!] Preserved existing: .qed/atlas.json"));
+    if (safeFile(absTarget, ".qed/BRIEF.md") && (options.force || !fs.existsSync(briefPath))) {
+      const briefContent = generateProjectBrief(absTarget, stack, complexity, helpers, selectedHarnesses);
+      fs.writeFileSync(briefPath, briefContent, "utf8");
+      print(colors.green("  [+] Generated: .qed/BRIEF.md"));
+    } else print(colors.yellow("  [!] Preserved existing: .qed/BRIEF.md"));
 
     const qedrcRes = writeQedrc(absTarget, stack, complexity, options);
     if (qedrcRes.created) {
@@ -263,12 +260,10 @@ function runInit(targetDir, options = {}) {
   }
 
   print(`\n${colors.bold("[6/6] Git Verification Gate")}`);
-  const gitDir = path.join(absTarget, ".git");
-  if (fs.existsSync(gitDir)) {
+  const gitPaths = resolveGitPaths(absTarget);
+  if (gitPaths) {
     if (!options.dryRun) {
-      installGitHooks(path.join(gitDir, "hooks"));
-      print(colors.green("  [+] Installed: .git/hooks/pre-commit (qed check)"));
-      print(colors.green("  [+] Installed: .git/hooks/pre-push (qed test)"));
+      installGitHooks(gitPaths.hooksDir, { ...options, excludePath: gitPaths.excludePath });
     } else {
       print(colors.yellow("  [DRY RUN] Git hooks installation skipped."));
     }

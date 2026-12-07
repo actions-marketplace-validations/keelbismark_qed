@@ -370,6 +370,11 @@ mkdir -p "$UPDATE_TEST_DIR"
     cd "$UPDATE_TEST_DIR"
     echo "# Old Adapter without invariants" > "GEMINI.md"
     node "$REPO_ROOT/bin/qed-engine.js" update . >/dev/null 2>&1
+    if [ "$(cat GEMINI.md)" != "# Old Adapter without invariants" ]; then
+        echo "  [FAIL] qed-update overwrote modified adapter without --force"
+        exit 1
+    fi
+    node "$REPO_ROOT/bin/qed-engine.js" update . --force >/dev/null 2>&1
     if grep -q "Leash Invariant" "GEMINI.md" && grep -q "TRIGGER DIRECTIVE" "GEMINI.md"; then
         echo -e "  \033[0;32m[PASS]\033[0m qed-update-synchronization (GEMINI.md refreshed with priming & trigger directives)"
     else
@@ -380,7 +385,8 @@ mkdir -p "$UPDATE_TEST_DIR"
 
 echo "--- Section 8: qed init & Project Onboarding Tests ---"
 INIT_TEST_DIR="$TEST_DIR/init-test"
-mkdir -p "$INIT_TEST_DIR/src/utils" "$INIT_TEST_DIR/.git/hooks"
+mkdir -p "$INIT_TEST_DIR/src/utils"
+git init -q "$INIT_TEST_DIR"
 cat << 'EOF' > "$INIT_TEST_DIR/package.json"
 {"name":"init-demo","scripts":{"test":"node --test"}}
 EOF
@@ -435,12 +441,18 @@ mkdir -p "$CLEAN_TEST_DIR"
     fi
 
     mkdir -p ".cursor-plugin"
-    touch ".cursorrules"
+    echo 'user rules' > ".cursorrules"
+    cp "$REPO_ROOT/adapters/antigravity/GEMINI.md" GEMINI.md
+    node "$REPO_ROOT/bin/qed-engine.js" clean . --dry-run >/dev/null 2>&1
+    if [ ! -f GEMINI.md ]; then
+        echo "  [FAIL] qed-clean dry-run removed adapter"
+        exit 1
+    fi
     node "$REPO_ROOT/bin/qed-engine.js" clean . >/dev/null 2>&1
-    if [ ! -f ".cursorrules" ] && [ ! -d ".cursor-plugin" ] && [ -d ".qed" ]; then
-        echo -e "  \033[0;32m[PASS]\033[0m qed-clean-prune (Successfully pruned stray adapter clutter)"
+    if [ "$(cat .cursorrules)" = 'user rules' ] && [ -d ".cursor-plugin" ] && [ ! -f GEMINI.md ] && [ -d ".qed" ]; then
+        echo -e "  \033[0;32m[PASS]\033[0m qed-clean-prune (Removed verified adapter and preserved user files)"
     else
-        echo -e "  \033[0;31m[FAIL]\033[0m qed-clean-prune (Failed to prune adapter clutter)"
+        echo -e "  \033[0;31m[FAIL]\033[0m qed-clean-prune (Incorrect removal or preservation)"
         exit 1
     fi
 )

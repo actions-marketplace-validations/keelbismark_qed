@@ -77,26 +77,53 @@ function resolveRunner(cwd) {
   return null;
 }
 
+function cleanCodeTree(cwd) {
+  const git = spawnSync("git", ["status", "--porcelain=v1", "-z", "--untracked-files=all"], { cwd, encoding: "utf8", windowsHide: true });
+  if (git.status !== 0) return false;
+  const entries = git.stdout.split("\0");
+  for (let i = 0; i < entries.length; i++) {
+    const entry = entries[i];
+    if (!entry) continue;
+    const names = [entry.slice(3)];
+    if (/[RC]/.test(entry.slice(0, 2))) names.push(entries[++i] || "");
+    if (names.some((name) => CODE_EXTENSIONS.has(path.extname(name).toLowerCase()))) return false;
+  }
+  return true;
+}
+
 function main(event) {
   const cwd = process.cwd();
   const stop = event.hook_event_name === "Stop";
   const file = event.tool_input && (event.tool_input.file_path || event.tool_input.path);
+  let receiptStatus = null;
   if (stop) {
-    if (!fs.existsSync(path.join(cwd, ".qed", "receipt.json"))) return 0;
+    try {
+      const receipt = JSON.parse(fs.readFileSync(path.join(cwd, ".qed", "receipt.json"), "utf8"));
+      receiptStatus = receipt && receipt.status;
+    } catch (error) {
+      if (error.code !== "ENOENT") receiptStatus = "invalid";
+    }
+    if (receiptStatus === "failed") {
+      process.stderr.write("Q.E.D.: verification failed; run qed verify before finishing.\n");
+      return 2;
+    }
+    if (receiptStatus === null && cleanCodeTree(cwd)) return 0;
   } else {
     if (!file || typeof file !== "string" || !CODE_EXTENSIONS.has(path.extname(file).toLowerCase())) return 0;
     try { if (!fs.statSync(path.resolve(cwd, file)).isFile()) return 0; } catch (error) { if (error.code === "ENOENT" || error.code === "ENOTDIR") return 0; throw error; }
   }
   const runner = resolveRunner(cwd);
   if (!runner) {
-    process.stderr.write("Q.E.D.: runner unavailable; runtime check skipped.\n");
-    return 0;
+    if (stop && receiptStatus === "passed" && cleanCodeTree(cwd)) return 0;
+    process.stderr.write(stop ? "Q.E.D.: runner unavailable; cannot validate receipt. Run qed verify before finishing.\n" : "Q.E.D.: runner unavailable; runtime check skipped.\n");
+    return stop ? 2 : 0;
   }
   const args = stop ? ["receipt", "--quiet"] : ["check", "--compact", path.resolve(cwd, file)];
   const result = probe(runner.command, [...runner.prefix, ...args], cwd);
   if (result.stdout) process.stdout.write(result.stdout);
   if (result.stderr) process.stderr.write(result.stderr);
-  if (result.status !== 0 && stop) process.stderr.write("Q.E.D.: tree changed since the last qed verify; run qed verify before finishing.\n");
+  if (result.status !== 0 && stop && (receiptStatus === "passed" || receiptStatus === null) && cleanCodeTree(cwd)) return 0;
+  if (result.status !== 0 && stop) process.stderr.write("Q.E.D.: receipt missing, invalid, stale, or unavailable; run qed verify before finishing.\n");
   return result.status === 0 ? 0 : 2;
 }
 
@@ -105,5 +132,5 @@ try {
   process.exitCode = main(event);
 } catch (error) {
   process.stderr.write(`Q.E.D.: runtime check failed: ${error.message}\n`);
-  process.exitCode = 1;
+  process.exitCode = 2;
 }

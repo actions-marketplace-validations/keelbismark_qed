@@ -273,6 +273,7 @@ function main() {
     const crlf = !hookWrapper && current !== null && usesCrlf(current);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, withEol(expected, crlf), "utf8");
+    if (hookWrapper) fs.chmodSync(target, 0o755);
     process.stdout.write(`Generated ${rel}\n`);
   }
   if (check && stale) {

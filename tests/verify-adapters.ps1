@@ -15,7 +15,7 @@ $results = @()
 function Run-Harness-Test([string]$testName, [string]$targetMode, [string]$harness, [string[]]$expectedFiles, [string[]]$unexpectedFiles = @(), [switch]$Positional, [switch]$Lite) {
     $targetDir = Join-Path $testRunDir $testName
     New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
-    
+
     $origHome = $env:USERPROFILE
     if ($targetMode -eq "global") {
         $fakeHome = Join-Path $testRunDir ("home-" + $testName)
@@ -40,7 +40,7 @@ function Run-Harness-Test([string]$testName, [string]$targetMode, [string]$harne
                 & "$RepoRoot\install.ps1" -Harness $harness -Target $targetMode | Out-Null
             }
         }
-        
+
         $missing = @()
         $unexpected = @()
         $checkBase = if ($targetMode -eq "global") { $fakeHome } else { $targetDir }
@@ -56,7 +56,7 @@ function Run-Harness-Test([string]$testName, [string]$targetMode, [string]$harne
                 $unexpected += $file
             }
         }
-        
+
         if ($missing.Count -eq 0 -and $unexpected.Count -eq 0) {
             Write-Host "  [PASS] $testName ($($expectedFiles.Count) files verified)" -ForegroundColor Green
             return [PSCustomObject]@{ Test = $testName; Status = "PASS"; Missing = ""; Unexpected = "" }
@@ -335,25 +335,27 @@ Write-Host "`n--- Section 4: Lite Mode Installation Tests ---" -ForegroundColor 
 
 $results += Run-Harness-Test "lite-antigravity" "local" "antigravity" @(
     "GEMINI.md",
-    "GEMINI.lite.md",
-    "QED.lite.md",
     ".antigravity-plugin\plugin.json"
+) -unexpectedFiles @(
+    "QED.lite.md",
+    "GEMINI.lite.md"
 ) -Lite
 
 $results += Run-Harness-Test "lite-gemini" "local" "gemini" @(
     "GEMINI.md",
-    "GEMINI.lite.md",
-    "QED.lite.md",
     "gemini-extension.json"
+) -unexpectedFiles @(
+    "QED.lite.md",
+    "GEMINI.lite.md"
 ) -Lite
 
 $results += Run-Harness-Test "lite-cursor" "local" "cursor" @(
-    ".cursorrules",
-    ".cursorrules.lite",
     ".cursor\rules\00-constitution.mdc",
-    "QED.lite.md",
     ".cursor-plugin\plugin.json"
 ) -unexpectedFiles @(
+    "QED.lite.md",
+    ".cursorrules",
+    ".cursorrules.lite",
     ".cursor\rules\01-blast-radius.mdc",
     ".cursor\rules\02-anti-duplication.mdc",
     ".cursor\rules\03-tdd-discipline.mdc",
@@ -363,76 +365,88 @@ $results += Run-Harness-Test "lite-cursor" "local" "cursor" @(
 
 $results += Run-Harness-Test "lite-claude" "local" "claude" @(
     "CLAUDE.md",
-    "CLAUDE.lite.md",
-    "QED.lite.md",
     ".claude-plugin\plugin.json"
 ) -unexpectedFiles @(
+    "QED.lite.md",
+    "CLAUDE.lite.md",
     ".claude\skills\qed-verify\SKILL.md",
     "skills\qed-verify\SKILL.md",
     ".claude\commands\boost.md"
 ) -Lite
 
 $results += Run-Harness-Test "lite-windsurf" "local" "windsurf" @(
-    ".windsurfrules",
-    ".windsurfrules.lite",
-    "QED.lite.md"
+    ".windsurfrules"
 ) -unexpectedFiles @(
+    "QED.lite.md",
+    ".windsurfrules.lite",
     ".windsurf\workflows\qed-tdd-cycle.md",
     ".windsurf\workflows\qed-boost.md"
 ) -Lite
 
 $results += Run-Harness-Test "lite-copilot" "local" "copilot" @(
-    ".github\copilot-instructions.md",
-    ".github\copilot-instructions.lite.md",
-    "QED.lite.md"
+    ".github\copilot-instructions.md"
 ) -unexpectedFiles @(
+    "QED.lite.md",
+    ".github\copilot-instructions.lite.md",
     ".github\prompts\qed-spec.prompt.md",
     ".github\prompts\qed-boost.prompt.md"
 ) -Lite
 
 $results += Run-Harness-Test "lite-cline" "local" "cline" @(
-    ".clinerules",
-    ".clinerules.lite",
-    "QED.lite.md"
+    ".clinerules"
+) -unexpectedFiles @(
+    "QED.lite.md",
+    ".clinerules.lite"
 ) -Lite
 
 $results += Run-Harness-Test "lite-roo" "local" "roo" @(
+    ".roomodes"
+) -unexpectedFiles @(
+    "QED.lite.md",
     ".clinerules",
     ".clinerules.lite",
-    ".roomodes",
-    ".roomodes.lite",
-    "QED.lite.md"
+    ".roomodes.lite"
 ) -Lite
 
 $results += Run-Harness-Test "lite-deepseek" "local" "deepseek" @(
-    "DEEPSEEK.md",
+    "DEEPSEEK.md"
+) -unexpectedFiles @(
+    "QED.lite.md",
     "DEEPSEEK.lite.md",
     ".deepseekrules",
     ".deepseekrules.lite",
-    "QED.lite.md"
+    ".continue\prompts\qed-boost.prompt"
 ) -Lite
 
 $results += Run-Harness-Test "lite-positional-cursor" "local" "cursor" @(
-    ".cursorrules",
-    ".cursorrules.lite",
     ".cursor\rules\00-constitution.mdc",
-    "QED.lite.md"
+    ".cursor-plugin\plugin.json"
+) -unexpectedFiles @(
+    "QED.lite.md",
+    ".cursorrules",
+    ".cursorrules.lite"
 ) -Positional -Lite
 
 $results += Run-Harness-Test "lite-all" "local" "all" @(
     "GEMINI.md",
-    "GEMINI.lite.md",
     "CLAUDE.md",
+    ".cursor\rules\00-constitution.mdc",
+    ".clinerules",
+    ".roomodes",
+    "DEEPSEEK.md",
+    "AGENTS.md"
+) -unexpectedFiles @(
+    "QED.lite.md",
+    "GEMINI.lite.md",
     "CLAUDE.lite.md",
     ".cursorrules",
     ".cursorrules.lite",
-    ".clinerules",
     ".clinerules.lite",
-    "DEEPSEEK.md",
+    ".roomodes.lite",
     "DEEPSEEK.lite.md",
     "CODEX.md",
     "CODEX.lite.md",
-    "QED.lite.md"
+    "AGENTS.lite.md"
 ) -Lite
 
 # --- SECTION 5: qed update & Synchronization Tests ---

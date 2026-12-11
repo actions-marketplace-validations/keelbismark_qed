@@ -39,9 +39,9 @@ if [ "$COMMAND" = "check" ]; then
 
     # QED002: Check Zero-Debug Invariant
     echo -n "[-] Checking Zero-Debug Print Invariant... "
-    DEBUG_HITS=$(grep -rnE "(console\.(log|debug|dir)\(|debugger;|\bprint\(|fmt\.Println\()" "$TARGET_DIR" \
-        --exclude-dir={.git,node_modules,dist,build,vendor,.next,.cache,tests,scripts,bin,adapters} \
-        --include=\*.{ts,js,py,go,rs} 2>/dev/null | grep -v "logger\." | grep -v "qed-ignore" || true)
+    DEBUG_HITS=$(grep -rnE "(console\.(log|debug|dir|trace)\(|debugger;|\bprint\(|fmt\.Println\(|dbg!\()" "$TARGET_DIR" \
+        --exclude-dir={.git,node_modules,dist,build,vendor,.next,.cache,adapters} \
+        --include=\*.{ts,tsx,js,jsx,py,go,rs} 2>/dev/null | grep -v "qed-ignore" || true)
 
     if [ -n "$DEBUG_HITS" ]; then
         echo "[FAIL]"
@@ -56,7 +56,7 @@ if [ "$COMMAND" = "check" ]; then
     # QED004: Check Type Safety (as any)
     echo -n "[-] Checking Type Safety (Anti-as any)... "
     CAST_HITS=$(grep -rnE "\bas[[:space:]]+any\b" "$TARGET_DIR" \
-        --exclude-dir={.git,node_modules,dist,build,vendor,.next,.cache,tests,scripts,bin,adapters} \
+        --exclude-dir={.git,node_modules,dist,build,vendor,.next,.cache,adapters} \
         --include=\*.{ts,tsx} 2>/dev/null | grep -v "qed-ignore" || true)
 
     if [ -n "$CAST_HITS" ]; then
@@ -87,7 +87,16 @@ elif [ "$COMMAND" = "hook" ]; then
 #!/usr/bin/env sh
 # Q.E.D. Automated Mechanical Gate Pre-Commit Hook
 
-if command -v node >/dev/null 2>&1 && [ -f "./bin/qed-engine.js" ]; then
+if command -v qed >/dev/null 2>&1; then
+    qed check
+    exit $?
+elif [ -x "./node_modules/.bin/qed" ] || [ -f "./node_modules/.bin/qed" ]; then
+    ./node_modules/.bin/qed check
+    exit $?
+elif command -v npx >/dev/null 2>&1 && npx --no-install qed-standard --version >/dev/null 2>&1; then
+    npx --no-install qed-standard check
+    exit $?
+elif command -v node >/dev/null 2>&1 && [ -f "./bin/qed-engine.js" ]; then
     node "./bin/qed-engine.js" check
     exit $?
 elif [ -f "./bin/qed" ]; then
@@ -96,8 +105,10 @@ elif [ -f "./bin/qed" ]; then
 elif [ -f "./bin/qed.ps1" ]; then
     pwsh -ExecutionPolicy Bypass -File "./bin/qed.ps1" check || powershell -ExecutionPolicy Bypass -File "./bin/qed.ps1" check
     exit $?
+else
+    echo "ERROR: Q.E.D. runner not found. Install 'qed-standard' locally or globally." >&2
+    exit 1
 fi
-exit 0
 EOF
     chmod +x "$HOOK_FILE"
     echo "[+] Installed Q.E.D. pre-commit hook to $HOOK_FILE"

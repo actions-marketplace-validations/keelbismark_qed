@@ -15,7 +15,7 @@ $results = @()
 function Run-Harness-Test([string]$testName, [string]$targetMode, [string]$harness, [string[]]$expectedFiles, [string[]]$unexpectedFiles = @(), [switch]$Positional, [switch]$Lite) {
     $targetDir = Join-Path $testRunDir $testName
     New-Item -ItemType Directory -Path $targetDir -Force | Out-Null
-    
+
     $origHome = $env:USERPROFILE
     if ($targetMode -eq "global") {
         $fakeHome = Join-Path $testRunDir ("home-" + $testName)
@@ -40,7 +40,7 @@ function Run-Harness-Test([string]$testName, [string]$targetMode, [string]$harne
                 & "$RepoRoot\install.ps1" -Harness $harness -Target $targetMode | Out-Null
             }
         }
-        
+
         $missing = @()
         $unexpected = @()
         $checkBase = if ($targetMode -eq "global") { $fakeHome } else { $targetDir }
@@ -56,7 +56,7 @@ function Run-Harness-Test([string]$testName, [string]$targetMode, [string]$harne
                 $unexpected += $file
             }
         }
-        
+
         if ($missing.Count -eq 0 -and $unexpected.Count -eq 0) {
             Write-Host "  [PASS] $testName ($($expectedFiles.Count) files verified)" -ForegroundColor Green
             return [PSCustomObject]@{ Test = $testName; Status = "PASS"; Missing = ""; Unexpected = "" }
@@ -335,25 +335,27 @@ Write-Host "`n--- Section 4: Lite Mode Installation Tests ---" -ForegroundColor 
 
 $results += Run-Harness-Test "lite-antigravity" "local" "antigravity" @(
     "GEMINI.md",
-    "GEMINI.lite.md",
-    "QED.lite.md",
     ".antigravity-plugin\plugin.json"
+) -unexpectedFiles @(
+    "QED.lite.md",
+    "GEMINI.lite.md"
 ) -Lite
 
 $results += Run-Harness-Test "lite-gemini" "local" "gemini" @(
     "GEMINI.md",
-    "GEMINI.lite.md",
-    "QED.lite.md",
     "gemini-extension.json"
+) -unexpectedFiles @(
+    "QED.lite.md",
+    "GEMINI.lite.md"
 ) -Lite
 
 $results += Run-Harness-Test "lite-cursor" "local" "cursor" @(
-    ".cursorrules",
-    ".cursorrules.lite",
     ".cursor\rules\00-constitution.mdc",
-    "QED.lite.md",
     ".cursor-plugin\plugin.json"
 ) -unexpectedFiles @(
+    "QED.lite.md",
+    ".cursorrules",
+    ".cursorrules.lite",
     ".cursor\rules\01-blast-radius.mdc",
     ".cursor\rules\02-anti-duplication.mdc",
     ".cursor\rules\03-tdd-discipline.mdc",
@@ -363,76 +365,88 @@ $results += Run-Harness-Test "lite-cursor" "local" "cursor" @(
 
 $results += Run-Harness-Test "lite-claude" "local" "claude" @(
     "CLAUDE.md",
-    "CLAUDE.lite.md",
-    "QED.lite.md",
     ".claude-plugin\plugin.json"
 ) -unexpectedFiles @(
+    "QED.lite.md",
+    "CLAUDE.lite.md",
     ".claude\skills\qed-verify\SKILL.md",
     "skills\qed-verify\SKILL.md",
     ".claude\commands\boost.md"
 ) -Lite
 
 $results += Run-Harness-Test "lite-windsurf" "local" "windsurf" @(
-    ".windsurfrules",
-    ".windsurfrules.lite",
-    "QED.lite.md"
+    ".windsurfrules"
 ) -unexpectedFiles @(
+    "QED.lite.md",
+    ".windsurfrules.lite",
     ".windsurf\workflows\qed-tdd-cycle.md",
     ".windsurf\workflows\qed-boost.md"
 ) -Lite
 
 $results += Run-Harness-Test "lite-copilot" "local" "copilot" @(
-    ".github\copilot-instructions.md",
-    ".github\copilot-instructions.lite.md",
-    "QED.lite.md"
+    ".github\copilot-instructions.md"
 ) -unexpectedFiles @(
+    "QED.lite.md",
+    ".github\copilot-instructions.lite.md",
     ".github\prompts\qed-spec.prompt.md",
     ".github\prompts\qed-boost.prompt.md"
 ) -Lite
 
 $results += Run-Harness-Test "lite-cline" "local" "cline" @(
-    ".clinerules",
-    ".clinerules.lite",
-    "QED.lite.md"
+    ".clinerules"
+) -unexpectedFiles @(
+    "QED.lite.md",
+    ".clinerules.lite"
 ) -Lite
 
 $results += Run-Harness-Test "lite-roo" "local" "roo" @(
+    ".roomodes"
+) -unexpectedFiles @(
+    "QED.lite.md",
     ".clinerules",
     ".clinerules.lite",
-    ".roomodes",
-    ".roomodes.lite",
-    "QED.lite.md"
+    ".roomodes.lite"
 ) -Lite
 
 $results += Run-Harness-Test "lite-deepseek" "local" "deepseek" @(
-    "DEEPSEEK.md",
+    "DEEPSEEK.md"
+) -unexpectedFiles @(
+    "QED.lite.md",
     "DEEPSEEK.lite.md",
     ".deepseekrules",
     ".deepseekrules.lite",
-    "QED.lite.md"
+    ".continue\prompts\qed-boost.prompt"
 ) -Lite
 
 $results += Run-Harness-Test "lite-positional-cursor" "local" "cursor" @(
-    ".cursorrules",
-    ".cursorrules.lite",
     ".cursor\rules\00-constitution.mdc",
-    "QED.lite.md"
+    ".cursor-plugin\plugin.json"
+) -unexpectedFiles @(
+    "QED.lite.md",
+    ".cursorrules",
+    ".cursorrules.lite"
 ) -Positional -Lite
 
 $results += Run-Harness-Test "lite-all" "local" "all" @(
     "GEMINI.md",
-    "GEMINI.lite.md",
     "CLAUDE.md",
+    ".cursor\rules\00-constitution.mdc",
+    ".clinerules",
+    ".roomodes",
+    "DEEPSEEK.md",
+    "AGENTS.md"
+) -unexpectedFiles @(
+    "QED.lite.md",
+    "GEMINI.lite.md",
     "CLAUDE.lite.md",
     ".cursorrules",
     ".cursorrules.lite",
-    ".clinerules",
     ".clinerules.lite",
-    "DEEPSEEK.md",
+    ".roomodes.lite",
     "DEEPSEEK.lite.md",
     "CODEX.md",
     "CODEX.lite.md",
-    "QED.lite.md"
+    "AGENTS.lite.md"
 ) -Lite
 
 # --- SECTION 5: qed update & Synchronization Tests ---
@@ -443,8 +457,10 @@ Set-Content -Path (Join-Path $updateTestDir "GEMINI.md") -Value "# Old Adapter w
 $enginePath = Join-Path $repoRoot "bin\qed-engine.js"
 
 & node $enginePath update $updateTestDir | Out-Null
+$preservedContent = Get-Content -Path (Join-Path $updateTestDir "GEMINI.md") -Raw
+& node $enginePath update $updateTestDir --force | Out-Null
 $updatedContent = Get-Content -Path (Join-Path $updateTestDir "GEMINI.md") -Raw
-if ($updatedContent -match "Leash Invariant" -and $updatedContent -match "TRIGGER DIRECTIVE") {
+if ($preservedContent.Trim() -eq "# Old Adapter without invariants" -and $updatedContent -match "Leash Invariant" -and $updatedContent -match "TRIGGER DIRECTIVE") {
     Write-Host "  [PASS] qed-update-synchronization (GEMINI.md refreshed with priming & trigger directives)" -ForegroundColor Green
     $results += [PSCustomObject]@{ Test = "qed-update"; Status = "PASS" }
 } else {
@@ -460,7 +476,8 @@ Set-Content -Path (Join-Path $initTestDir "package.json") -Value '{"name":"init-
 Set-Content -Path (Join-Path $initTestDir "README.md") -Value "# Init Demo Repo`nProject details here.`n"
 New-Item -ItemType Directory -Path (Join-Path $initTestDir "src\utils") -Force | Out-Null
 Set-Content -Path (Join-Path $initTestDir "src\utils\math.js") -Value "export function clamp(v, min, max) { return Math.min(Math.max(v, min), max); }"
-New-Item -ItemType Directory -Path (Join-Path $initTestDir ".git\hooks") -Force | Out-Null
+& git init -q $initTestDir
+if ($LASTEXITCODE -ne 0) { throw "Failed to initialize onboarding test repository" }
 
 & node $enginePath init --badge --harness cursor $initTestDir | Out-Null
 
@@ -519,11 +536,14 @@ if (-not $hasSpam -and (Test-Path (Join-Path $cleanTestDir ".qed")) -and (Test-P
 
 # Test qed clean functionality
 New-Item -ItemType Directory -Path (Join-Path $cleanTestDir ".cursor-plugin") -Force | Out-Null
-Set-Content -Path (Join-Path $cleanTestDir ".cursorrules") -Value "test"
+Set-Content -Path (Join-Path $cleanTestDir ".cursorrules") -Value "user rules"
+Copy-Item (Join-Path $repoRoot "adapters/antigravity/GEMINI.md") (Join-Path $cleanTestDir "GEMINI.md")
+& node $enginePath clean $cleanTestDir --dry-run | Out-Null
+$dryRunPreserved = Test-Path (Join-Path $cleanTestDir "GEMINI.md")
 & node $enginePath clean $cleanTestDir | Out-Null
 
-if (-not (Test-Path (Join-Path $cleanTestDir ".cursorrules")) -and -not (Test-Path (Join-Path $cleanTestDir ".cursor-plugin")) -and (Test-Path (Join-Path $cleanTestDir ".qed"))) {
-    Write-Host "  [PASS] qed-clean-prune (Successfully pruned stray adapter clutter)" -ForegroundColor Green
+if ($dryRunPreserved -and (Get-Content (Join-Path $cleanTestDir ".cursorrules") -Raw).Trim() -eq "user rules" -and (Test-Path (Join-Path $cleanTestDir ".cursor-plugin")) -and -not (Test-Path (Join-Path $cleanTestDir "GEMINI.md")) -and (Test-Path (Join-Path $cleanTestDir ".qed"))) {
+    Write-Host "  [PASS] qed-clean-prune (Removed verified adapter and preserved user files)" -ForegroundColor Green
     $results += [PSCustomObject]@{ Test = "qed-clean-prune"; Status = "PASS" }
 } else {
     Write-Host "  [FAIL] qed-clean-prune (Failed to prune adapter clutter)" -ForegroundColor Red

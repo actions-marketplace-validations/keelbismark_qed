@@ -1,6 +1,6 @@
 {
   "name": "qed-standard",
-  "version": "1.0.6",
+  "version": "1.1.1",
   "description": "Q.E.D. (Quod Erat Demonstrandum) High-Assurance Engineering Standard & Mechanical Verification Engine",
   "main": "bin/qed-engine.js",
   "bin": {
@@ -9,6 +9,7 @@
   },
   "files": [
     "bin",
+    "src",
     "core",
     "adapters",
     "plugins",
@@ -18,12 +19,15 @@
     "install.sh",
     "install.ps1",
     "LICENSE",
+    "CHANGELOG.md",
     "README.md",
     "README.ru.md",
     "README.zh-CN.md",
     "assets",
     "llms.txt",
-    "QED.lite.md"
+    "QED.lite.md",
+    "harnesses.json",
+    "src/init/catalog.generated.json"
   ],
   "scripts": {
     "lint": "node bin/qed-engine.js check",

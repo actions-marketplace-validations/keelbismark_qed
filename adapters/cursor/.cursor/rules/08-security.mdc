@@ -1,0 +1,11 @@
+---
+description: Q.E.D. security review for authentication, authorization, and sensitive data
+globs: "**/*.{js,jsx,ts,tsx,py,go,rs,java}"
+alwaysApply: false
+---
+
+# Security Review
+
+- Identify the trust boundary and enforce authorization on the server for each protected operation.
+- Validate untrusted input at the boundary, protect secrets, and avoid logging credentials or sensitive data.
+- Use established security primitives; verify changes with tests that cover rejected and unauthorized requests.

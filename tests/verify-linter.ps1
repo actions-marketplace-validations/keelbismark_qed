@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Test Suite for Q.E.D. Mechanical Verification Engine & Linter
 .DESCRIPTION
@@ -36,7 +36,7 @@ function Assert-LinterRule {
             $fPath = Join-Path $testCaseDir $fName
             $parentDir = Split-Path $fPath -Parent
             if (-not (Test-Path $parentDir)) { New-Item -Path $parentDir -ItemType Directory -Force | Out-Null }
-            Set-Content -Path $fPath -Value $Files[$fName] -NoNewline
+            [System.IO.File]::WriteAllText($fPath, $Files[$fName], (New-Object System.Text.UTF8Encoding $false))
         }
 
         # Run linter in JSON mode
@@ -220,7 +220,7 @@ try {
     }
 
     # 26. Log Pruning Exec Runner (exec)
-    $execOut = node $linterScript exec "node -e 'console.log(\"all tests passed\"); process.exit(0);'"
+    $execOut = node $linterScript exec node -e "process.stdout.write('all tests passed')"
     if ($execOut -match "PASS") {
         Write-Host "  [PASS] Token Economy: exec prunes command output" -ForegroundColor Green
         $script:testsPassed++
@@ -245,6 +245,36 @@ try {
     Assert-LinterRule -TestName "Lexical Masker: string & comment keyword immunity" -Files @{
         "src/docs.ts" = "export const guide = 'Never use as any or console.log in production';`n// Tip: also avoid catch {} without cause"
     } -ExpectedRule "" -ShouldPass $true
+
+    # 30. Rule QED008: ENV_SYNC missing variable in .env.example
+    Assert-LinterRule -TestName "Rule QED008: ENV_SYNC missing variable" -Files @{
+        ".env.example" = "KNOWN_KEY=ok"
+        "src/cfg.ts" = "export const k = process.env.MISSING_API_KEY;"
+    } -ExpectedRule "QED008" -ShouldPass $false
+
+    # 31. Rule QED008: ENV_SYNC clean pass when synchronized
+    Assert-LinterRule -TestName "Rule QED008: ENV_SYNC synchronized clean pass" -Files @{
+        ".env.example" = "KNOWN_KEY=ok`nSYNCED_API_KEY=placeholder"
+        "src/cfg.ts" = "export const k = process.env.SYNCED_API_KEY;"
+    } -ExpectedRule "" -ShouldPass $true
+
+    # 32. Rule QED005: fetch with 2nd arg object literal missing signal
+    Assert-LinterRule -TestName "Rule QED005: fetch options literal missing signal" -Files @{
+        "src/api2.ts" = "export async function post() { return fetch('https://api.internal', { method: 'POST' }); }"
+    } -ExpectedRule "QED005" -ShouldPass $false
+
+    # 33. Rule QED002: Go fmt.Println and Rust dbg!()
+    Assert-LinterRule -TestName "Rule QED002: Go fmt.Println" -Files @{
+        "main.go" = "package main`nimport `"fmt`"`nfunc main() { fmt.Println(`"dbg`") }"
+    } -ExpectedRule "QED002" -ShouldPass $false
+    Assert-LinterRule -TestName "Rule QED002: Rust dbg!()" -Files @{
+        "src/lib.rs" = "pub fn f(x: i32) { dbg!(x); }"
+    } -ExpectedRule "QED002" -ShouldPass $false
+
+    # 34. UI Extensions (.html, .vue, .svelte)
+    Assert-LinterRule -TestName "Rule QED010: .html blocked paste" -Files @{
+        "index.html" = '<input onpaste="return false">'
+    } -ExpectedRule "QED010" -ShouldPass $false
 
 } finally {
     Remove-Item -Path $fixtureDir -Recurse -Force -ErrorAction SilentlyContinue

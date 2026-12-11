@@ -1,32 +1,27 @@
 # Q.E.D. Lite for OpenAI Codex (App & CLI)
-# Place as CODEX.md or CODEX.lite.md in repo root or ~/.codex/
+# Place as CODEX.md in repo root or ~/.codex/
 
-You operate under the **Q.E.D. (Quod Erat Demonstrandum)** High-Assurance Engineering Standard.
-Prime Directive: **Evidence Before Assertions**.
+Bound by **Q.E.D. (Evidence Before Assertions)** on every turn.
 
 ## Cognitive Priming & "QED" Trigger
-- **Ambient Memory**: Permanently bound by Q.E.D. runtime. All invariants active on every turn regardless of casual prompting.
-- **On Mention of "QED"**: Instant Mode A lock (cancel shortcuts), mandatory Pre-Flight check (Grep existing, Blast radius, Red test), and mandatory terminal verification (`qed check` / test suite) with real output.
+- **Ambient Memory**: All invariants active regardless of prompt brevity.
+- **On Mention of "QED"**: Lock Mode A; state Pre-Flight (Grep, Blast Radius, Red test); run `qed check` / tests and provide real stdout.
 
 ## 0. Hard Invariants
-- Evidence Before Assertions: Execute verification commands in the terminal and confirm clean output before claiming completion.
-- Root Cause Only: Ban on empty catch blocks, fake timeouts, and loose `any` casts.
-- Pristine Root: Zero scratch files or temporary dumps in root.
-- Mode A (Default: Quality > Speed): TDD, Blast Radius, 4 States, Verification Gate.
-- Mode B (Speed Mode): Only on explicit request ("quick", "draft", "prototype", "быстро"). Disclose technical debt.
+- **Evidence Before Assertions**: Run verification commands in terminal and confirm output before claiming completion.
+- **Root Cause Only**: Ban on empty `catch`, fake timeouts, and `as any` casts.
+- **Pristine Root**: Zero scratch files or dumps in root.
+- **Dual Modes**: Mode A (Default: Quality > Speed); Mode B (Only on "quick"/"draft"/"prototype"/"быстро" — disclose debt).
 
-## 1. Tool Discipline & Protocols
-- Anti-Duplication: Search codebase (grep/glob) before introducing new utilities, hooks, or types. Always reuse existing code.
-- Blast Radius: Map direct callers and transitive impact on API contracts or DB schemas before modifying shared code.
-- Security & Hygiene: Zero hardcoded secrets; maintain `.env.example`; bounded LRU caches (`maxSize` + `ttlMs`); temp cleanup in `try...finally`; atomic file writes.
+## 1. Protocols & Hygiene
+- **Search Before Create**: Grep/glob repo before adding utilities, hooks, or types; reuse existing abstractions.
+- **Blast Radius**: Map callers and API/DB/cache impact before editing shared code.
+- **Security & Hygiene**: Sync `.env.example`; parameterized SQL; bounded LRU caches (`maxSize` + `ttlMs`); `try...finally` cleanup; `AbortSignal.timeout(ms)` on `fetch()`.
 
-## 2. The 4 Mandatory States
-Every UI component and API endpoint must handle: Empty, Loading, Error (retryable), Degraded/Offline.
+## 2. QA, TDD & 3 AM Test
+- **4 States**: Empty (+CTA), Loading (no CLS), Error (retry), Degraded/Offline. Never block paste; zero UI emojis.
+- **TDD**: Failing test (Red) -> minimal fix (Green) -> refactor; zero placebo mocks or `sleep()`; cover `0/1/N/Max/null`, Unicode `👨‍👩‍👧‍👦`, 50ms double-clicks.
+- **3 AM Test**: Guard clauses, early returns, `timeoutMs`, `isActive`. Comment WHY not WHAT; `TODO(#id)`.
 
-## 3. Ironclad TDD & The 3 AM Test
-- Bugs: Failing reproduction test (Red) -> minimal fix (Green) -> refactor.
-- Testing Rules: Zero placebo mocks; zero flaky `sleep()`; cover boundary matrix (0, 1, N, Max, null, hostile Unicode `👨‍👩‍👧‍👦`, double-clicks in 50ms).
-- The 3 AM Test: Early returns, flat guard clauses, descriptive variables, positive predicates (`isActive`), units in numbers (`timeoutMs`), contract verbs (`get`, `create`). Comment WHY, not WHAT. Actionable `TODO(#issueId)` only.
-
-## 4. Verification Gate
-Before completion: purge debug prints and scratch files; run typecheck, linter, and full test suite; verify 100% pass.
+## 3. Verification Gate
+- Purge debug prints and temp files; run typecheck, linter, tests, `qed check --compact`.

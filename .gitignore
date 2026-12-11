@@ -17,3 +17,11 @@ Thumbs.db
 tmp/
 temp/
 *.tmp
+
+# Local Q.E.D. working artifacts
+/.qed/receipt.json
+/.qed/BRIEF.md
+/.qed/atlas.json
+/.qed/runtime-check.cjs
+/runtime-check.cjs
+/.opencode/

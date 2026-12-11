@@ -22,21 +22,39 @@ inputs:
     description: 'Produce machine-readable JSON output'
     required: false
     default: 'false'
+  changed:
+    description: 'Check files changed in the working tree or index'
+    required: false
+    default: 'false'
+  staged:
+    description: 'Check only staged files'
+    required: false
+    default: 'false'
+  base:
+    description: 'Check files changed relative to this git base ref'
+    required: false
+    default: ''
 
 runs:
   using: 'composite'
   steps:
     - name: Run Q.E.D. Verification Engine
       shell: bash
+      env:
+        QED_TARGET: ${{ inputs.target }}
+        QED_STRICT: ${{ inputs.strict }}
+        QED_COMPACT: ${{ inputs.compact }}
+        QED_JSON: ${{ inputs.json }}
+        QED_CHANGED: ${{ inputs.changed }}
+        QED_STAGED: ${{ inputs.staged }}
+        QED_BASE: ${{ inputs.base }}
+        QED_ACTION_PATH: ${{ github.action_path }}
       run: |
-        CMD_ARGS="check ${{ inputs.target }}"
-        if [ "${{ inputs.strict }}" = "true" ]; then
-          CMD_ARGS="$CMD_ARGS --strict"
-        fi
-        if [ "${{ inputs.compact }}" = "true" ]; then
-          CMD_ARGS="$CMD_ARGS --compact"
-        fi
-        if [ "${{ inputs.json }}" = "true" ]; then
-          CMD_ARGS="$CMD_ARGS --json"
-        fi
-        node "${{ github.action_path }}/bin/qed-engine.js" $CMD_ARGS
+        args=(check "$QED_TARGET")
+        [[ "$QED_STRICT" == true ]] && args+=(--strict)
+        [[ "$QED_COMPACT" == true ]] && args+=(--compact)
+        [[ "$QED_JSON" == true ]] && args+=(--json)
+        [[ "$QED_CHANGED" == true ]] && args+=(--changed)
+        [[ "$QED_STAGED" == true ]] && args+=(--staged)
+        [[ -n "$QED_BASE" ]] && args+=(--base "$QED_BASE")
+        node "$QED_ACTION_PATH/bin/qed-engine.js" "${args[@]}"

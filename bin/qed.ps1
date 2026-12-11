@@ -43,7 +43,7 @@ function Invoke-QedCheck {
 
     Write-Host "`nScanning repository at: $Dir`n" -ForegroundColor Cyan
     $violations = @()
-    $excludeDirs = @("\.git\", "node_modules", "dist", "build", "vendor", "\.next\", "\.cache\", "tests\", "scripts\", "bin\", "adapters\")
+    $excludeDirs = @("\.git\", "node_modules", "dist", "build", "vendor", "\.next\", "\.cache\", "adapters\")
 
     # QED001: Pristine Root
     Write-Host "[-] Checking Pristine Root Invariant..." -NoNewline
@@ -62,7 +62,7 @@ function Invoke-QedCheck {
     if ($rootViolations -eq 0) { Write-Host " [PASS]" -ForegroundColor Green } else { Write-Host " [FAIL]" -ForegroundColor Red }
 
     # Collect source files
-    $sourceFiles = Get-ChildItem -Path $Dir -Recurse -File -Include "*.ts", "*.tsx", "*.js", "*.jsx", "*.py", "*.go", "*.sql" -ErrorAction SilentlyContinue | Where-Object {
+    $sourceFiles = Get-ChildItem -Path $Dir -Recurse -File -Include "*.ts", "*.tsx", "*.js", "*.jsx", "*.py", "*.go", "*.rs", "*.sql", "*.html", "*.vue", "*.svelte" -ErrorAction SilentlyContinue | Where-Object {
         $path = $_.FullName
         $excluded = $false
         foreach ($ex in $excludeDirs) {
@@ -80,7 +80,7 @@ function Invoke-QedCheck {
         foreach ($line in $lines) {
             if ($line -match '^\s*//' -or $line -match '^\s*#') { $lineNum++; continue }
             if ($line -match 'qed-ignore') { $lineNum++; continue }
-            if ($line -match 'console\.(log|debug|dir)\(' -and $line -notmatch 'logger\.') {
+            if ($line -match 'console\.(log|debug|dir|trace)\(') {
                 $rel = Resolve-Path -Path $file.FullName -Relative
                 $violations += "QED002/ZERO_DEBUG: Leftover console.log in ${rel}:${lineNum} -> $($line.Trim())"
                 $debugCount++
@@ -136,7 +136,16 @@ function Install-QedHook {
     $hookScript = @"
 #!/usr/bin/env sh
 # Q.E.D. Automated Mechanical Gate Pre-Commit Hook
-if command -v node >/dev/null 2>&1 && [ -f "./bin/qed-engine.js" ]; then
+if command -v qed >/dev/null 2>&1; then
+    qed check
+    exit `$?
+elif [ -x "./node_modules/.bin/qed" ] || [ -f "./node_modules/.bin/qed" ]; then
+    ./node_modules/.bin/qed check
+    exit `$?
+elif command -v npx >/dev/null 2>&1 && npx --no-install qed-standard --version >/dev/null 2>&1; then
+    npx --no-install qed-standard check
+    exit `$?
+elif command -v node >/dev/null 2>&1 && [ -f "./bin/qed-engine.js" ]; then
     node "./bin/qed-engine.js" check
     exit `$?
 elif [ -f "./bin/qed" ]; then
@@ -145,8 +154,10 @@ elif [ -f "./bin/qed" ]; then
 elif [ -f "./bin/qed.ps1" ]; then
     pwsh -ExecutionPolicy Bypass -File "./bin/qed.ps1" check || powershell -ExecutionPolicy Bypass -File "./bin/qed.ps1" check
     exit `$?
+else
+    echo "ERROR: Q.E.D. runner not found. Install 'qed-standard' locally or globally." >&2
+    exit 1
 fi
-exit 0
 "@
     Set-Content -Path $preCommitPath -Value $hookScript -NoNewline
     Write-Host "[+] Installed Q.E.D. pre-commit hook to $preCommitPath" -ForegroundColor Green

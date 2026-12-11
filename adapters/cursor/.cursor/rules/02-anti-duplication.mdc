@@ -1,7 +1,7 @@
 ---
 description: Q.E.D. Anti-Duplication Radar - Search codebase before creating new helpers, types, or components
-globs: "*"
-alwaysApply: true
+globs: "**/*.{js,jsx,ts,tsx,py,go,rs,java}"
+alwaysApply: false
 ---
 
 # Q.E.D. Anti-Duplication Radar ("Search Before You Create")

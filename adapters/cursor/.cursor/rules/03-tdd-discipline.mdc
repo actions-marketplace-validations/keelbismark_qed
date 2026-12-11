@@ -1,6 +1,6 @@
 ---
 description: Q.E.D. Strict Test-Driven Development, Testing Philosophy, and Chaos Monkey test suite
-globs: "**/*test*,**/*spec*,src/**/*,lib/**/*,app/**/*"
+globs: "**/*.{test,spec}.*, **/tests/**, **/*_test.go, **/test_*.py"
 alwaysApply: false
 ---
 

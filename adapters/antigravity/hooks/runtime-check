@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Delegate all runtime checks to the shared Node implementation.
+DIR="$(cd "$(dirname "$0")" && pwd)"
+if ! command -v node >/dev/null 2>&1; then
+  printf '%s\n' 'Q.E.D.: Node.js is unavailable; runtime check skipped.' >&2
+  exit 0
+fi
+exec node "$DIR/runtime-check.cjs" "$@"

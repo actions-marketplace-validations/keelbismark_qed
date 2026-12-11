@@ -142,7 +142,7 @@ else
 fi
 
 # 24. Log Pruning Exec Runner (exec)
-EXEC_OUT=$(node "$LINTER_SCRIPT" exec "echo all tests passed" 2>/dev/null || true)
+EXEC_OUT=$(node "$LINTER_SCRIPT" exec node -e "process.stdout.write('all tests passed')" 2>/dev/null || true)
 if echo "$EXEC_OUT" | grep -q "PASS"; then
     echo "  [PASS] Token Economy: exec prunes command output"
     PASSED=$((PASSED + 1))
@@ -181,6 +181,32 @@ fi
 
 # 27. Lexical Masker: string & comment keyword immunity
 assert_rule "Lexical Masker: string & comment keyword immunity" "src/docs.ts" "export const guide = 'Never use as any or console.log in production'; // Tip: avoid catch {}" "" "true"
+
+# 28. Rule QED008: ENV_SYNC missing variable in .env.example
+ENV_DIR="$TEMP_BASE/env_sync_test"
+mkdir -p "$ENV_DIR/src"
+echo "KNOWN_KEY=ok" > "$ENV_DIR/.env.example"
+echo 'export const secret = process.env.MISSING_API_KEY;' > "$ENV_DIR/src/cfg.ts"
+ENV_OUT=$(node "$LINTER_SCRIPT" check "$ENV_DIR" --json 2>/dev/null || true)
+if echo "$ENV_OUT" | grep -q "QED008"; then
+    echo "  [PASS] Rule QED008: ENV_SYNC missing variable detected"
+    PASSED=$((PASSED + 1))
+else
+    echo "  [FAIL] Rule QED008: ENV_SYNC failed to flag missing variable"
+    FAILED=$((FAILED + 1))
+fi
+
+# 29. Rule QED005: fetch with 2nd arg object literal missing signal
+assert_rule "Rule QED005: fetch with options object missing signal" "src/fetch2.ts" "fetch('https://api.example.com', { method: 'POST' });" "QED005" "false"
+
+# 30. Rule QED002: Go fmt.Println and Rust dbg!()
+assert_rule "Rule QED002: Go fmt.Println" "main.go" 'package main
+import "fmt"
+func main() { fmt.Println("hi") }' "QED002" "false"
+assert_rule "Rule QED002: Rust dbg!()" "src/lib.rs" 'pub fn f(x: i32) { dbg!(x); }' "QED002" "false"
+
+# 31. UI Extensions (.html, .vue, .svelte)
+assert_rule "Rule QED010: .html blocked paste" "index.html" '<input onpaste="return false">' "QED010" "false"
 
 echo "----------------------------------------------------------"
 echo "Linter Test Results: $PASSED Passed, $FAILED Failed"

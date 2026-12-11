@@ -1,7 +1,7 @@
 ---
 description: Q.E.D. Article XVII — Context Economics, Token Hygiene & Surgical Diffs
-globs: *
-alwaysApply: true
+globs: "**/*.{md,mdx,txt}"
+alwaysApply: false
 ---
 
 # Q.E.D. Context Economics & Token Hygiene (Article XVII)

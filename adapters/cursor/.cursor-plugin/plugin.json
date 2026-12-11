@@ -2,7 +2,7 @@
   "name": "qed",
   "displayName": "Q.E.D. Engineering Standard",
   "description": "High-Assurance Engineering Standard: Evidence Before Assertions, Blast Radius Analysis, Anti-Duplication, and Ironclad TDD.",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "author": {
     "name": "Q.E.D. Engineering Team",
     "url": "https://github.com/keelbismark/qed"

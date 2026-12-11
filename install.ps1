@@ -7,6 +7,9 @@
 #   .\install.ps1 -Lite                      # Install token-optimized Lite version (<500 tokens)
 #   .\install.ps1 cursor -Lite
 #   irm https://raw.githubusercontent.com/keelbismark/qed/main/install.ps1 | iex
+#
+# File mappings are NOT maintained here: they are generated from harnesses.json into the
+# block below. From a local checkout this script delegates to the qed CLI (same catalog).
 
 param (
     [string]$Target = "local",  # "local" for project directory, "global" for user profile home
@@ -14,6 +17,114 @@ param (
     [string]$Agent = "",        # Backwards-compatible alias for -Harness
     [switch]$Lite = $false      # Install token-optimized Lite version (<500 tokens)
 )
+
+# >>> QED-GENERATED-MANIFEST (edit harnesses.json, then run: node scripts/build-adapters.js) >>>
+$QedVersion = "1.1.1"
+$QedHarnesses = @("antigravity", "gemini", "cursor", "claude", "cline", "roo", "windsurf", "copilot", "codex", "deepseek", "opencode", "aider", "kimi", "pi", "hermes", "muse", "devin", "droid", "grok", "qwen")
+$QedAliases = @{
+    "gemini-cli" = "gemini"
+    "claude-code" = "claude"
+    "roo-code" = "roo"
+    "github-copilot" = "copilot"
+    "dsh" = "deepseek"
+    "deepseek-harness" = "deepseek"
+    "kimi-code" = "kimi"
+    "hermes-agent" = "hermes"
+    "devin-cli" = "devin"
+    "factory-droid" = "droid"
+    "grok-build" = "grok"
+    "qwen-code" = "qwen"
+    "codex-cli" = "codex"
+    "codex-app" = "codex"
+}
+$QedManifest = @(
+    'antigravity|local|full|adapters/antigravity/GEMINI.md|GEMINI.md', 'antigravity|local|full|adapters/antigravity/.antigravity-plugin/plugin.json|.antigravity-plugin/plugin.json', 'antigravity|local|full|adapters/antigravity/skills/using-qed/SKILL.md|.gemini/skills/using-qed/SKILL.md', 'antigravity|local|full|adapters/antigravity/skills/qed-debug/SKILL.md|.gemini/skills/qed-debug/SKILL.md',
+    'antigravity|local|full|adapters/antigravity/skills/systematic-debugging/SKILL.md|.gemini/skills/systematic-debugging/SKILL.md', 'antigravity|local|full|adapters/antigravity/skills/qed-reconnaissance/SKILL.md|.gemini/skills/qed-reconnaissance/SKILL.md', 'antigravity|local|full|adapters/antigravity/skills/qed-blast-radius/SKILL.md|.gemini/skills/qed-blast-radius/SKILL.md', 'antigravity|local|full|adapters/antigravity/skills/qed-verify/SKILL.md|.gemini/skills/qed-verify/SKILL.md',
+    'antigravity|local|full|adapters/antigravity/skills/qed-boost/SKILL.md|.gemini/skills/qed-boost/SKILL.md', 'antigravity|local|full|adapters/antigravity/skills/qed-review/SKILL.md|.gemini/skills/qed-review/SKILL.md', 'antigravity|local|lite|adapters/antigravity/GEMINI.lite.md|GEMINI.md', 'antigravity|local|lite|adapters/antigravity/.antigravity-plugin/plugin.json|.antigravity-plugin/plugin.json',
+    'antigravity|global|full|adapters/antigravity/GEMINI.md|.gemini/config/GEMINI.md', 'antigravity|global|full|adapters/antigravity/.antigravity-plugin/plugin.json|.gemini/config/plugins/qed/plugin.json', 'antigravity|global|full|adapters/antigravity/hooks/hooks.json|.gemini/config/plugins/qed/hooks/hooks.json', 'antigravity|global|full|adapters/antigravity/hooks/run-hook.cmd|.gemini/config/plugins/qed/hooks/run-hook.cmd',
+    'antigravity|global|full|adapters/antigravity/hooks/session-start|.gemini/config/plugins/qed/hooks/session-start', 'antigravity|global|full|adapters/antigravity/skills/using-qed/SKILL.md|.gemini/config/skills/using-qed/SKILL.md', 'antigravity|global|full|adapters/antigravity/skills/qed-debug/SKILL.md|.gemini/config/skills/qed-debug/SKILL.md', 'antigravity|global|full|adapters/antigravity/skills/systematic-debugging/SKILL.md|.gemini/config/skills/systematic-debugging/SKILL.md',
+    'antigravity|global|full|adapters/antigravity/skills/qed-reconnaissance/SKILL.md|.gemini/config/skills/qed-reconnaissance/SKILL.md', 'antigravity|global|full|adapters/antigravity/skills/qed-blast-radius/SKILL.md|.gemini/config/skills/qed-blast-radius/SKILL.md', 'antigravity|global|full|adapters/antigravity/skills/qed-verify/SKILL.md|.gemini/config/skills/qed-verify/SKILL.md', 'antigravity|global|full|adapters/antigravity/skills/qed-boost/SKILL.md|.gemini/config/skills/qed-boost/SKILL.md',
+    'antigravity|global|full|adapters/antigravity/skills/qed-review/SKILL.md|.gemini/config/skills/qed-review/SKILL.md', 'antigravity|global|lite|adapters/antigravity/GEMINI.lite.md|.gemini/config/GEMINI.md', 'gemini|local|full|adapters/gemini/GEMINI.md|GEMINI.md', 'gemini|local|full|adapters/gemini/gemini-extension.json|gemini-extension.json',
+    'gemini|local|lite|adapters/gemini/GEMINI.lite.md|GEMINI.md', 'gemini|local|lite|adapters/gemini/gemini-extension.json|gemini-extension.json', 'gemini|global|full|adapters/gemini/GEMINI.md|.gemini/GEMINI.md', 'gemini|global|full|adapters/gemini/gemini-extension.json|.gemini/gemini-extension.json',
+    'gemini|global|lite|adapters/gemini/GEMINI.lite.md|.gemini/GEMINI.md', 'gemini|global|lite|adapters/gemini/gemini-extension.json|.gemini/gemini-extension.json', 'cursor|local|full|adapters/cursor/.cursorrules|.cursorrules', 'cursor|local|full|adapters/cursor/.cursor-plugin/plugin.json|.cursor-plugin/plugin.json',
+    'cursor|local|full|adapters/cursor/.cursor/rules/00-constitution.mdc|.cursor/rules/00-constitution.mdc', 'cursor|local|full|adapters/cursor/.cursor/rules/01-blast-radius.mdc|.cursor/rules/01-blast-radius.mdc', 'cursor|local|full|adapters/cursor/.cursor/rules/02-anti-duplication.mdc|.cursor/rules/02-anti-duplication.mdc', 'cursor|local|full|adapters/cursor/.cursor/rules/03-tdd-discipline.mdc|.cursor/rules/03-tdd-discipline.mdc',
+    'cursor|local|full|adapters/cursor/.cursor/rules/04-three-am-readability.mdc|.cursor/rules/04-three-am-readability.mdc', 'cursor|local|full|adapters/cursor/.cursor/rules/05-verification-gate.mdc|.cursor/rules/05-verification-gate.mdc', 'cursor|local|full|adapters/cursor/.cursor/rules/06-documentation-and-visuals.mdc|.cursor/rules/06-documentation-and-visuals.mdc', 'cursor|local|full|adapters/cursor/.cursor/rules/07-context-economics.mdc|.cursor/rules/07-context-economics.mdc',
+    'cursor|local|full|adapters/cursor/.cursor/rules/08-security.mdc|.cursor/rules/08-security.mdc', 'cursor|local|full|adapters/cursor/.cursor/rules/09-database-migrations.mdc|.cursor/rules/09-database-migrations.mdc', 'cursor|local|lite|adapters/cursor/.cursor-plugin/plugin.json|.cursor-plugin/plugin.json', 'cursor|local|lite|adapters/cursor/.cursor/rules/00-constitution.lite.mdc|.cursor/rules/00-constitution.mdc',
+    'cursor|global|full|adapters/cursor/.cursorrules|.cursorrules', 'cursor|global|full|adapters/cursor/.cursor/rules/00-constitution.mdc|.cursor/rules/00-constitution.mdc', 'cursor|global|full|adapters/cursor/.cursor/rules/01-blast-radius.mdc|.cursor/rules/01-blast-radius.mdc', 'cursor|global|full|adapters/cursor/.cursor/rules/02-anti-duplication.mdc|.cursor/rules/02-anti-duplication.mdc',
+    'cursor|global|full|adapters/cursor/.cursor/rules/03-tdd-discipline.mdc|.cursor/rules/03-tdd-discipline.mdc', 'cursor|global|full|adapters/cursor/.cursor/rules/04-three-am-readability.mdc|.cursor/rules/04-three-am-readability.mdc', 'cursor|global|full|adapters/cursor/.cursor/rules/05-verification-gate.mdc|.cursor/rules/05-verification-gate.mdc', 'cursor|global|full|adapters/cursor/.cursor/rules/06-documentation-and-visuals.mdc|.cursor/rules/06-documentation-and-visuals.mdc',
+    'cursor|global|full|adapters/cursor/.cursor/rules/07-context-economics.mdc|.cursor/rules/07-context-economics.mdc', 'cursor|global|full|adapters/cursor/.cursor/rules/08-security.mdc|.cursor/rules/08-security.mdc', 'cursor|global|full|adapters/cursor/.cursor/rules/09-database-migrations.mdc|.cursor/rules/09-database-migrations.mdc', 'cursor|global|lite|adapters/cursor/.cursor/rules/00-constitution.lite.mdc|.cursor/rules/00-constitution.mdc',
+    'claude|local|full|adapters/claude-code/CLAUDE.md|CLAUDE.md', 'claude|local|full|adapters/claude-code/.claude-plugin/plugin.json|.claude-plugin/plugin.json', 'claude|local|full|adapters/claude-code/.claude-plugin/marketplace.json|.claude-plugin/marketplace.json', 'claude|local|full|adapters/claude-code/.claude/skills/using-qed/SKILL.md|.claude/skills/using-qed/SKILL.md',
+    'claude|local|full|adapters/claude-code/.claude/skills/qed-debug/SKILL.md|.claude/skills/qed-debug/SKILL.md', 'claude|local|full|adapters/claude-code/.claude/skills/systematic-debugging/SKILL.md|.claude/skills/systematic-debugging/SKILL.md', 'claude|local|full|adapters/claude-code/.claude/skills/qed-reconnaissance/SKILL.md|.claude/skills/qed-reconnaissance/SKILL.md', 'claude|local|full|adapters/claude-code/.claude/skills/qed-blast-radius/SKILL.md|.claude/skills/qed-blast-radius/SKILL.md',
+    'claude|local|full|adapters/claude-code/.claude/skills/qed-verify/SKILL.md|.claude/skills/qed-verify/SKILL.md', 'claude|local|full|adapters/claude-code/.claude/skills/qed-boost/SKILL.md|.claude/skills/qed-boost/SKILL.md', 'claude|local|full|adapters/claude-code/.claude/skills/qed-review/SKILL.md|.claude/skills/qed-review/SKILL.md', 'claude|local|full|adapters/claude-code/skills/using-qed/SKILL.md|skills/using-qed/SKILL.md',
+    'claude|local|full|adapters/claude-code/skills/qed-debug/SKILL.md|skills/qed-debug/SKILL.md', 'claude|local|full|adapters/claude-code/skills/systematic-debugging/SKILL.md|skills/systematic-debugging/SKILL.md', 'claude|local|full|adapters/claude-code/skills/qed-reconnaissance/SKILL.md|skills/qed-reconnaissance/SKILL.md', 'claude|local|full|adapters/claude-code/skills/qed-blast-radius/SKILL.md|skills/qed-blast-radius/SKILL.md',
+    'claude|local|full|adapters/claude-code/skills/qed-verify/SKILL.md|skills/qed-verify/SKILL.md', 'claude|local|full|adapters/claude-code/skills/qed-boost/SKILL.md|skills/qed-boost/SKILL.md', 'claude|local|full|adapters/claude-code/skills/qed-review/SKILL.md|skills/qed-review/SKILL.md', 'claude|local|full|adapters/claude-code/.claude/commands/boost.md|.claude/commands/boost.md',
+    'claude|local|full|adapters/claude-code/.claude/commands/qed-boost.md|.claude/commands/qed-boost.md', 'claude|local|full|adapters/claude-code/.claude/commands/qed-verify.md|.claude/commands/qed-verify.md', 'claude|local|full|adapters/claude-code/.claude/commands/qed-review.md|.claude/commands/qed-review.md', 'claude|local|full|adapters/claude-code/.claude/commands/qed-blast-radius.md|.claude/commands/qed-blast-radius.md',
+    'claude|local|full|core/hooks/hooks.json|hooks/hooks.json', 'claude|local|full|core/hooks/run-hook.cmd|hooks/run-hook.cmd', 'claude|local|full|core/hooks/session-start|hooks/session-start', 'claude|local|full|core/hooks/runtime-check|hooks/runtime-check',
+    'claude|local|full|core/hooks/runtime-check.cjs|hooks/runtime-check.cjs', 'claude|local|lite|adapters/claude-code/CLAUDE.lite.md|CLAUDE.md', 'claude|local|lite|adapters/claude-code/.claude-plugin/plugin.json|.claude-plugin/plugin.json', 'claude|local|lite|core/hooks/hooks.json|hooks/hooks.json',
+    'claude|local|lite|core/hooks/run-hook.cmd|hooks/run-hook.cmd', 'claude|local|lite|core/hooks/session-start|hooks/session-start', 'claude|local|lite|core/hooks/runtime-check|hooks/runtime-check', 'claude|local|lite|core/hooks/runtime-check.cjs|hooks/runtime-check.cjs',
+    'claude|global|full|adapters/claude-code/CLAUDE.md|.claude/CLAUDE.md', 'claude|global|full|adapters/claude-code/.claude/skills/using-qed/SKILL.md|.claude/skills/using-qed/SKILL.md', 'claude|global|full|adapters/claude-code/.claude/skills/qed-debug/SKILL.md|.claude/skills/qed-debug/SKILL.md', 'claude|global|full|adapters/claude-code/.claude/skills/systematic-debugging/SKILL.md|.claude/skills/systematic-debugging/SKILL.md',
+    'claude|global|full|adapters/claude-code/.claude/skills/qed-reconnaissance/SKILL.md|.claude/skills/qed-reconnaissance/SKILL.md', 'claude|global|full|adapters/claude-code/.claude/skills/qed-blast-radius/SKILL.md|.claude/skills/qed-blast-radius/SKILL.md', 'claude|global|full|adapters/claude-code/.claude/skills/qed-verify/SKILL.md|.claude/skills/qed-verify/SKILL.md', 'claude|global|full|adapters/claude-code/.claude/skills/qed-boost/SKILL.md|.claude/skills/qed-boost/SKILL.md',
+    'claude|global|full|adapters/claude-code/.claude/skills/qed-review/SKILL.md|.claude/skills/qed-review/SKILL.md', 'claude|global|full|adapters/claude-code/.claude/commands/boost.md|.claude/commands/boost.md', 'claude|global|full|adapters/claude-code/.claude/commands/qed-boost.md|.claude/commands/qed-boost.md', 'claude|global|full|adapters/claude-code/.claude/commands/qed-verify.md|.claude/commands/qed-verify.md',
+    'claude|global|full|adapters/claude-code/.claude/commands/qed-review.md|.claude/commands/qed-review.md', 'claude|global|full|adapters/claude-code/.claude/commands/qed-blast-radius.md|.claude/commands/qed-blast-radius.md', 'claude|global|full|adapters/claude-code/.claude-plugin/plugin.json|.claude/plugins/qed/.claude-plugin/plugin.json', 'claude|global|full|core/hooks/hooks.json|.claude/plugins/qed/hooks/hooks.json',
+    'claude|global|full|core/hooks/run-hook.cmd|.claude/plugins/qed/hooks/run-hook.cmd', 'claude|global|full|core/hooks/session-start|.claude/plugins/qed/hooks/session-start', 'claude|global|full|core/hooks/runtime-check|.claude/plugins/qed/hooks/runtime-check', 'claude|global|full|core/hooks/runtime-check.cjs|.claude/plugins/qed/hooks/runtime-check.cjs',
+    'claude|global|lite|adapters/claude-code/CLAUDE.lite.md|.claude/CLAUDE.md', 'claude|global|lite|adapters/claude-code/.claude-plugin/plugin.json|.claude/plugins/qed/.claude-plugin/plugin.json', 'claude|global|lite|core/hooks/hooks.json|.claude/plugins/qed/hooks/hooks.json', 'claude|global|lite|core/hooks/run-hook.cmd|.claude/plugins/qed/hooks/run-hook.cmd',
+    'claude|global|lite|core/hooks/session-start|.claude/plugins/qed/hooks/session-start', 'claude|global|lite|core/hooks/runtime-check|.claude/plugins/qed/hooks/runtime-check', 'claude|global|lite|core/hooks/runtime-check.cjs|.claude/plugins/qed/hooks/runtime-check.cjs', 'cline|local|full|adapters/cline/.clinerules|.clinerules',
+    'cline|local|lite|adapters/cline/.clinerules.lite|.clinerules', 'cline|global|full|adapters/cline/.clinerules|.clinerules', 'cline|global|lite|adapters/cline/.clinerules.lite|.clinerules', 'roo|local|full|adapters/roo-code/.clinerules|.clinerules',
+    'roo|local|full|adapters/roo-code/.roomodes|.roomodes', 'roo|local|lite|adapters/roo-code/.roomodes.lite|.roomodes', 'roo|global|full|adapters/roo-code/.clinerules|.roo/rules/qed.md', 'roo|global|full|adapters/roo-code/.roomodes|.roomodes',
+    'roo|global|lite|adapters/roo-code/.roomodes.lite|.roomodes', 'windsurf|local|full|adapters/windsurf/.windsurfrules|.windsurfrules', 'windsurf|local|full|adapters/windsurf/.windsurf/workflows/qed-spec-and-blast-radius.md|.windsurf/workflows/qed-spec-and-blast-radius.md', 'windsurf|local|full|adapters/windsurf/.windsurf/workflows/qed-tdd-cycle.md|.windsurf/workflows/qed-tdd-cycle.md',
+    'windsurf|local|full|adapters/windsurf/.windsurf/workflows/qed-verification-gate.md|.windsurf/workflows/qed-verification-gate.md', 'windsurf|local|full|adapters/windsurf/.windsurf/workflows/qed-boost.md|.windsurf/workflows/qed-boost.md', 'windsurf|local|lite|adapters/windsurf/.windsurfrules.lite|.windsurfrules', 'windsurf|global|full|adapters/windsurf/.windsurfrules|.windsurfrules',
+    'windsurf|global|full|adapters/windsurf/.windsurf/workflows/qed-spec-and-blast-radius.md|.windsurf/workflows/qed-spec-and-blast-radius.md', 'windsurf|global|full|adapters/windsurf/.windsurf/workflows/qed-tdd-cycle.md|.windsurf/workflows/qed-tdd-cycle.md', 'windsurf|global|full|adapters/windsurf/.windsurf/workflows/qed-verification-gate.md|.windsurf/workflows/qed-verification-gate.md', 'windsurf|global|full|adapters/windsurf/.windsurf/workflows/qed-boost.md|.windsurf/workflows/qed-boost.md',
+    'windsurf|global|lite|adapters/windsurf/.windsurfrules.lite|.windsurfrules', 'copilot|local|full|adapters/copilot/.github/copilot-instructions.md|.github/copilot-instructions.md', 'copilot|local|full|adapters/copilot/.github/prompts/qed-boost.prompt.md|.github/prompts/qed-boost.prompt.md', 'copilot|local|full|adapters/copilot/.github/prompts/qed-verify.prompt.md|.github/prompts/qed-verify.prompt.md',
+    'copilot|local|full|adapters/copilot/.github/prompts/qed-tdd.prompt.md|.github/prompts/qed-tdd.prompt.md', 'copilot|local|full|adapters/copilot/.github/prompts/qed-spec.prompt.md|.github/prompts/qed-spec.prompt.md', 'copilot|local|lite|adapters/copilot/.github/copilot-instructions.lite.md|.github/copilot-instructions.md', 'copilot|global|full|adapters/copilot/.github/copilot-instructions.md|.github/copilot-instructions.md',
+    'copilot|global|full|adapters/copilot/.github/prompts/qed-spec.prompt.md|.github/prompts/qed-spec.prompt.md', 'copilot|global|full|adapters/copilot/.github/prompts/qed-tdd.prompt.md|.github/prompts/qed-tdd.prompt.md', 'copilot|global|full|adapters/copilot/.github/prompts/qed-verify.prompt.md|.github/prompts/qed-verify.prompt.md', 'copilot|global|full|adapters/copilot/.github/prompts/qed-boost.prompt.md|.github/prompts/qed-boost.prompt.md',
+    'copilot|global|lite|adapters/copilot/.github/copilot-instructions.lite.md|.github/copilot-instructions.md', 'codex|local|full|adapters/codex/CODEX.md|CODEX.md', 'codex|local|full|adapters/codex/AGENTS.md|AGENTS.md', 'codex|local|full|adapters/codex/.codex-plugin/plugin.json|.codex-plugin/plugin.json',
+    'codex|local|lite|adapters/codex/AGENTS.lite.md|AGENTS.md', 'codex|local|lite|adapters/codex/.codex-plugin/plugin.json|.codex-plugin/plugin.json', 'codex|global|full|adapters/codex/AGENTS.md|.agents/AGENTS.md', 'codex|global|full|adapters/codex/CODEX.md|.codex/CODEX.md',
+    'codex|global|lite|adapters/codex/AGENTS.lite.md|.agents/AGENTS.md', 'deepseek|local|full|adapters/deepseek/DEEPSEEK.md|DEEPSEEK.md', 'deepseek|local|full|adapters/deepseek/.deepseekrules|.deepseekrules', 'deepseek|local|full|adapters/deepseek/.dsh/config.json|.dsh/config.json',
+    'deepseek|local|full|adapters/deepseek/.continue/config.json|.continue/config.json', 'deepseek|local|full|adapters/deepseek/.continue/prompts/qed-spec.prompt|.continue/prompts/qed-spec.prompt', 'deepseek|local|full|adapters/deepseek/.continue/prompts/qed-verify.prompt|.continue/prompts/qed-verify.prompt', 'deepseek|local|full|adapters/deepseek/.continue/prompts/qed-boost.prompt|.continue/prompts/qed-boost.prompt',
+    'deepseek|local|lite|adapters/deepseek/DEEPSEEK.lite.md|DEEPSEEK.md', 'deepseek|local|lite|adapters/deepseek/.dsh/config.json|.dsh/config.json', 'deepseek|local|lite|adapters/deepseek/.continue/config.json|.continue/config.json', 'deepseek|global|full|adapters/deepseek/DEEPSEEK.md|.deepseek/DEEPSEEK.md',
+    'deepseek|global|full|adapters/deepseek/.deepseekrules|.deepseekrules', 'deepseek|global|full|adapters/deepseek/.dsh/config.json|.dsh/config.json', 'deepseek|global|full|adapters/deepseek/.continue/config.json|.continue/config.json', 'deepseek|global|full|adapters/deepseek/.continue/prompts/qed-spec.prompt|.continue/prompts/qed-spec.prompt',
+    'deepseek|global|full|adapters/deepseek/.continue/prompts/qed-verify.prompt|.continue/prompts/qed-verify.prompt', 'deepseek|global|full|adapters/deepseek/.continue/prompts/qed-boost.prompt|.continue/prompts/qed-boost.prompt', 'deepseek|global|lite|adapters/deepseek/DEEPSEEK.lite.md|.deepseek/DEEPSEEK.md', 'deepseek|global|lite|adapters/deepseek/.dsh/config.json|.dsh/config.json',
+    'deepseek|global|lite|adapters/deepseek/.continue/config.json|.continue/config.json', 'opencode|local|full|adapters/opencode/opencode.json|opencode.json', 'opencode|local|full|adapters/opencode/OPENCODE.md|OPENCODE.md', 'opencode|local|full|adapters/opencode/.opencoderules|.opencoderules',
+    'opencode|local|full|adapters/opencode/.opencode/plugins/qed.js|.opencode/plugins/qed.js', 'opencode|local|full|adapters/opencode/index.js|index.js', 'opencode|local|full|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'opencode|local|lite|adapters/opencode/opencode.json|opencode.json',
+    'opencode|local|lite|adapters/opencode/OPENCODE.lite.md|OPENCODE.md', 'opencode|local|lite|adapters/opencode/.opencode/plugins/qed.js|.opencode/plugins/qed.js', 'opencode|local|lite|adapters/opencode/index.js|index.js', 'opencode|local|lite|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs',
+    'opencode|global|full|adapters/opencode/opencode.json|.opencode/opencode.json', 'opencode|global|full|adapters/opencode/OPENCODE.md|.opencode/OPENCODE.md', 'opencode|global|full|adapters/opencode/.opencode/plugins/qed.js|.opencode/plugins/qed.js', 'opencode|global|full|adapters/opencode/.opencoderules|.opencoderules',
+    'opencode|global|full|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'opencode|global|lite|adapters/opencode/opencode.json|.opencode/opencode.json', 'opencode|global|lite|adapters/opencode/OPENCODE.lite.md|.opencode/OPENCODE.md', 'opencode|global|lite|adapters/opencode/.opencode/plugins/qed.js|.opencode/plugins/qed.js',
+    'opencode|global|lite|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'aider|local|full|adapters/aider/.aider.conf.yml|.aider.conf.yml', 'aider|local|full|adapters/aider/.aider.conventions.md|.aider.conventions.md', 'aider|local|lite|adapters/aider/.aider.conf.yml|.aider.conf.yml',
+    'aider|local|lite|adapters/aider/.aider.conventions.lite.md|.aider.conventions.md', 'aider|global|full|adapters/aider/.aider.conf.yml|.aider.conf.yml', 'aider|global|full|adapters/aider/.aider.conventions.md|.aider.conventions.md', 'aider|global|lite|adapters/aider/.aider.conf.yml|.aider.conf.yml',
+    'aider|global|lite|adapters/aider/.aider.conventions.lite.md|.aider.conventions.md', 'kimi|local|full|adapters/kimi/KIMI.md|KIMI.md', 'kimi|local|full|adapters/kimi/.kimi-plugin/plugin.json|.kimi-plugin/plugin.json', 'kimi|local|lite|adapters/kimi/KIMI.lite.md|KIMI.md',
+    'kimi|local|lite|adapters/kimi/.kimi-plugin/plugin.json|.kimi-plugin/plugin.json', 'kimi|global|full|adapters/kimi/KIMI.md|.kimi/KIMI.md', 'kimi|global|lite|adapters/kimi/KIMI.lite.md|.kimi/KIMI.md', 'pi|local|full|adapters/pi/PI.md|PI.md',
+    'pi|local|full|adapters/pi/package.json|package.json', 'pi|local|full|adapters/pi/.pi/extensions/qed.ts|.pi/extensions/qed.ts', 'pi|local|full|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'pi|local|lite|adapters/pi/PI.lite.md|PI.md',
+    'pi|local|lite|adapters/pi/package.json|package.json', 'pi|local|lite|adapters/pi/.pi/extensions/qed.ts|.pi/extensions/qed.ts', 'pi|local|lite|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'pi|global|full|adapters/pi/PI.md|.pi/PI.md',
+    'pi|global|full|adapters/pi/package.json|.pi/package.json', 'pi|global|full|adapters/pi/.pi/extensions/qed.ts|.pi/extensions/qed.ts', 'pi|global|full|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'pi|global|lite|adapters/pi/PI.lite.md|.pi/PI.md',
+    'pi|global|lite|adapters/pi/package.json|.pi/package.json', 'pi|global|lite|adapters/pi/.pi/extensions/qed.ts|.pi/extensions/qed.ts', 'pi|global|lite|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'hermes|local|full|adapters/hermes/HERMES.md|HERMES.md',
+    'hermes|local|full|adapters/hermes/.hermes-plugin/plugin.yaml|.hermes-plugin/plugin.yaml', 'hermes|local|full|adapters/hermes/.hermes-plugin/__init__.py|.hermes-plugin/__init__.py', 'hermes|local|full|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'hermes|local|lite|adapters/hermes/HERMES.lite.md|HERMES.md',
+    'hermes|local|lite|adapters/hermes/.hermes-plugin/plugin.yaml|.hermes-plugin/plugin.yaml', 'hermes|local|lite|adapters/hermes/.hermes-plugin/__init__.py|.hermes-plugin/__init__.py', 'hermes|local|lite|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'hermes|global|full|adapters/hermes/HERMES.md|.hermes/HERMES.md',
+    'hermes|global|full|adapters/hermes/.hermes-plugin/plugin.yaml|.hermes/plugins/qed/plugin.yaml', 'hermes|global|full|adapters/hermes/.hermes-plugin/__init__.py|.hermes/plugins/qed/__init__.py', 'hermes|global|full|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'hermes|global|lite|adapters/hermes/HERMES.lite.md|.hermes/HERMES.md',
+    'hermes|global|lite|adapters/hermes/.hermes-plugin/plugin.yaml|.hermes/plugins/qed/plugin.yaml', 'hermes|global|lite|adapters/hermes/.hermes-plugin/__init__.py|.hermes/plugins/qed/__init__.py', 'hermes|global|lite|core/hooks/runtime-check.cjs|.qed/runtime-check.cjs', 'muse|local|full|adapters/muse/MUSE.md|MUSE.md',
+    'muse|local|full|adapters/muse/.muse-plugin/plugin.json|.muse-plugin/plugin.json', 'muse|local|full|adapters/muse/.muse-plugin/marketplace.json|.muse-plugin/marketplace.json', 'muse|local|lite|adapters/muse/MUSE.lite.md|MUSE.md', 'muse|local|lite|adapters/muse/.muse-plugin/plugin.json|.muse-plugin/plugin.json',
+    'muse|local|lite|adapters/muse/.muse-plugin/marketplace.json|.muse-plugin/marketplace.json', 'muse|global|full|adapters/muse/MUSE.md|.muse/MUSE.md', 'muse|global|lite|adapters/muse/MUSE.lite.md|.muse/MUSE.md', 'devin|local|full|adapters/devin/DEVIN.md|DEVIN.md',
+    'devin|local|full|adapters/devin/.devin-plugin/plugin.json|.devin-plugin/plugin.json', 'devin|local|full|adapters/devin/.devin/config.json|.devin/config.json', 'devin|local|lite|adapters/devin/DEVIN.lite.md|DEVIN.md', 'devin|local|lite|adapters/devin/.devin-plugin/plugin.json|.devin-plugin/plugin.json',
+    'devin|local|lite|adapters/devin/.devin/config.json|.devin/config.json', 'devin|global|full|adapters/devin/DEVIN.md|.devin/DEVIN.md', 'devin|global|full|adapters/devin/.devin/config.json|.devin/config.json', 'devin|global|lite|adapters/devin/DEVIN.lite.md|.devin/DEVIN.md',
+    'devin|global|lite|adapters/devin/.devin/config.json|.devin/config.json', 'droid|local|full|adapters/droid/DROID.md|DROID.md', 'droid|local|full|adapters/droid/.droid/config.json|.droid/config.json', 'droid|local|full|adapters/droid/.agents/plugins/marketplace.json|.agents/plugins/marketplace.json',
+    'droid|local|lite|adapters/droid/DROID.lite.md|DROID.md', 'droid|local|lite|adapters/droid/.droid/config.json|.droid/config.json', 'droid|local|lite|adapters/droid/.agents/plugins/marketplace.json|.agents/plugins/marketplace.json', 'droid|global|full|adapters/droid/DROID.md|.droid/DROID.md',
+    'droid|global|full|adapters/droid/.droid/config.json|.droid/config.json', 'droid|global|lite|adapters/droid/DROID.lite.md|.droid/DROID.md', 'droid|global|lite|adapters/droid/.droid/config.json|.droid/config.json', 'grok|local|full|adapters/grok/GROK.md|GROK.md',
+    'grok|local|full|adapters/grok/.grok-plugin/plugin.json|.grok-plugin/plugin.json', 'grok|local|full|adapters/grok/.grok/config.json|.grok/config.json', 'grok|local|lite|adapters/grok/GROK.lite.md|GROK.md', 'grok|local|lite|adapters/grok/.grok-plugin/plugin.json|.grok-plugin/plugin.json',
+    'grok|local|lite|adapters/grok/.grok/config.json|.grok/config.json', 'grok|global|full|adapters/grok/GROK.md|.grok/GROK.md', 'grok|global|full|adapters/grok/.grok/config.json|.grok/config.json', 'grok|global|lite|adapters/grok/GROK.lite.md|.grok/GROK.md',
+    'grok|global|lite|adapters/grok/.grok/config.json|.grok/config.json', 'qwen|local|full|adapters/qwen/QWEN.md|QWEN.md', 'qwen|local|full|adapters/qwen/.qwenrules|.qwenrules', 'qwen|local|full|adapters/qwen/.qwen/config.json|.qwen/config.json',
+    'qwen|local|lite|adapters/qwen/QWEN.lite.md|QWEN.md', 'qwen|local|lite|adapters/qwen/.qwen/config.json|.qwen/config.json', 'qwen|global|full|adapters/qwen/QWEN.md|.qwen/QWEN.md', 'qwen|global|full|adapters/qwen/.qwen/config.json|.qwen/config.json',
+    'qwen|global|full|adapters/qwen/.qwenrules|.qwenrules', 'qwen|global|lite|adapters/qwen/QWEN.lite.md|.qwen/QWEN.md', 'qwen|global|lite|adapters/qwen/.qwen/config.json|.qwen/config.json'
+) -join "`n"
+# <<< QED-GENERATED-MANIFEST <<<
+
+function Resolve-QedHarness([string]$name) {
+    $n = ("" + $name).ToLower().Trim()
+    if ($QedAliases.ContainsKey($n)) { return $QedAliases[$n] }
+    return $n
+}
+
+function Test-QedHarness([string]$name) {
+    return ($name -eq "all") -or ($QedHarnesses -contains $name)
+}
 
 # Handle backwards-compatible alias
 if ($Agent -ne "" -and $Harness -eq "all") {
@@ -25,55 +136,69 @@ if ($env:QED_LITE -eq "1" -or $env:QED_LITE -eq "true") {
     $Lite = $true
 }
 
-# Handle positional arguments when first param is harness or 'lite'
-$knownHarnesses = @(
-    "antigravity", "gemini", "gemini-cli", "cursor", "claude", "claude-code", 
-    "cline", "roo", "roo-code", "windsurf", "aider", 
-    "copilot", "github-copilot", "opencode", "deepseek", "dsh", "deepseek-harness",
-    "codex", "codex-cli", "codex-app", "kimi", "kimi-code", "pi",
-    "hermes", "hermes-agent", "muse", "devin", "devin-cli",
-    "droid", "factory-droid", "grok", "grok-build", "qwen", "qwen-code", "all"
-)
-
 $targetNormalized = $Target.ToLower().Trim()
 
-# Check if target was passed as 'lite'
+# Positional first argument binds to -Target: accept 'lite' or a harness name there
 if ($targetNormalized -eq "lite") {
     $Lite = $true
     $Target = "local"
-}
-
-# Check if target was passed as a harness name
-if ($targetNormalized -ne "local" -and $targetNormalized -ne "global" -and ($knownHarnesses -contains $targetNormalized)) {
+} elseif ($targetNormalized -ne "local" -and $targetNormalized -ne "global" -and (Test-QedHarness (Resolve-QedHarness $targetNormalized))) {
     if ($Harness -eq "all") {
         $Harness = $targetNormalized
-        $Target = "local"
     }
+    $Target = "local"
 }
 
 # Inspect any extra unbound args
-if ($args.Count -gt 0) {
-    foreach ($a in $args) {
-        $aNorm = ("" + $a).ToLower().Trim()
-        if ($aNorm -eq "lite" -or $aNorm -eq "-lite" -or $aNorm -eq "--lite") {
-            $Lite = $true
-        } elseif ($knownHarnesses -contains $aNorm) {
-            $Harness = $aNorm
-        } elseif ($aNorm -eq "local" -or $aNorm -eq "global") {
-            $Target = $aNorm
-        }
+foreach ($a in $args) {
+    $aNorm = ("" + $a).ToLower().Trim()
+    if ($aNorm -eq "lite" -or $aNorm -eq "-lite" -or $aNorm -eq "--lite") {
+        $Lite = $true
+    } elseif ($aNorm -eq "local" -or $aNorm -eq "global") {
+        $Target = $aNorm
+    } elseif (Test-QedHarness (Resolve-QedHarness $aNorm)) {
+        $Harness = $aNorm
     }
 }
 
-$Harness = $Harness.ToLower().Trim()
 $Target = $Target.ToLower().Trim()
-if ($Harness -eq "lite") {
+if ($Harness.ToLower().Trim() -eq "lite") {
     $Lite = $true
     $Harness = "all"
 }
+$Harness = Resolve-QedHarness $Harness
+
+if (-not (Test-QedHarness $Harness)) {
+    Write-Error "Unknown harness: $Harness (known: all $($QedHarnesses -join ' '))"
+    exit 1
+}
+if ($Target -ne "local" -and $Target -ne "global") {
+    Write-Error "Unknown target: $Target (expected local or global)"
+    exit 1
+}
+
+$ScriptDir = ""
+if ($MyInvocation.MyCommand -and $MyInvocation.MyCommand.Path) {
+    $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+}
+$IsLocal = ($ScriptDir -ne "" -and (Test-Path (Join-Path $ScriptDir "adapters")))
+$LocalCli = if ($ScriptDir) { Join-Path $ScriptDir "bin\qed-engine.js" } else { "" }
+
+# Prefer the package CLI when running from a complete local checkout. Remote installs
+# (irm | iex) use the generated manifest above because no local CLI exists.
+if ($IsLocal -and (Get-Command node -ErrorAction SilentlyContinue) -and (Test-Path $LocalCli)) {
+    $cliArgs = @($LocalCli, "init", "--harness", $Harness)
+    if ($Lite) { $cliArgs += "--lite" }
+    if ($Target -eq "global") { $cliArgs += "--global" }
+    & node @cliArgs
+    exit $LASTEXITCODE
+}
+
+$RawBaseUrl = if ($env:QED_RAW_BASE_URL) { $env:QED_RAW_BASE_URL } else { "https://raw.githubusercontent.com/keelbismark/qed/main" }
+$Edition = if ($Lite) { "lite" } else { "full" }
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host " Q.E.D. (Quod Erat Demonstrandum) Installer" -ForegroundColor Cyan
+Write-Host " Q.E.D. (Quod Erat Demonstrandum) Installer v$QedVersion" -ForegroundColor Cyan
 Write-Host " Evidence Before Assertions" -ForegroundColor DarkGray
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "Target mode: $Target" -ForegroundColor White
@@ -84,26 +209,15 @@ if ($Lite) {
     Write-Host "Edition: Standard (Full Specification)`n" -ForegroundColor Gray
 }
 
-$ScriptDir = ""
-if ($MyInvocation.MyCommand -and $MyInvocation.MyCommand.Path) {
-    $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-}
-$IsLocal = ($ScriptDir -ne "" -and (Test-Path (Join-Path $ScriptDir "adapters")))
-$RawBaseUrl = if ($env:QED_RAW_BASE_URL) { $env:QED_RAW_BASE_URL } else { "https://raw.githubusercontent.com/keelbismark/qed/main" }
-
 $script:installedCount = 0
 $script:failedCount = 0
-
-function Ensure-Dir($path) {
-    if (!(Test-Path $path)) {
-        New-Item -ItemType Directory -Path $path -Force | Out-Null
-    }
-}
 
 function Install-File($relSrc, $dest) {
     try {
         $parent = Split-Path -Parent $dest
-        if ($parent -and !(Test-Path $parent)) { Ensure-Dir $parent }
+        if ($parent -and !(Test-Path $parent)) {
+            New-Item -ItemType Directory -Path $parent -Force | Out-Null
+        }
 
         if ($IsLocal) {
             $localSrc = Join-Path $ScriptDir $relSrc
@@ -116,7 +230,6 @@ function Install-File($relSrc, $dest) {
                 $script:failedCount++
             }
         } else {
-            # Remote download mode
             $url = "$RawBaseUrl/" + ($relSrc -replace '\\', '/')
             Invoke-RestMethod -Uri $url -OutFile $dest -TimeoutSec 15
             Write-Host "  [+] Downloaded $dest" -ForegroundColor Green
@@ -129,7 +242,7 @@ function Install-File($relSrc, $dest) {
 }
 
 $userHome = if ($env:USERPROFILE) { $env:USERPROFILE } elseif ($env:HOME) { $env:HOME } else { $HOME }
-$baseDir = if ($Target -eq "global") { $userHome } else { "." }
+$baseDir = if ($Target -eq "global") { $userHome } else { (Get-Location).Path }
 
 if ($Target -eq "global") {
     Write-Host "Installing Q.E.D. globally to user profile ($baseDir)..." -ForegroundColor Yellow
@@ -137,434 +250,20 @@ if ($Target -eq "global") {
     Write-Host "Installing Q.E.D. locally to current project directory..." -ForegroundColor Yellow
 }
 
-# Always install root QED.lite.md when Lite mode is selected
-if ($Lite) {
-    Install-File "QED.lite.md" (Join-Path $baseDir "QED.lite.md")
+foreach ($row in ($QedManifest -split "`r?`n")) {
+    if ($row.Trim() -eq "") { continue }
+    $parts = $row.Split("|")
+    $rowHarness = $parts[0]; $rowScope = $parts[1]; $rowEdition = $parts[2]; $rowSrc = $parts[3]; $rowDest = $parts[4]
+    if ($rowScope -ne $Target -or $rowEdition -ne $Edition) { continue }
+    if ($Harness -ne "all" -and $Harness -ne $rowHarness) { continue }
+    $destPath = Join-Path $baseDir $rowDest
+    # Never clobber an existing project package.json / index.js with adapter scaffolding.
+    if ($Target -eq "local" -and ($rowDest -eq "package.json" -or $rowDest -eq "index.js") -and (Test-Path $destPath)) {
+        Write-Host "  [=] Kept existing $rowDest" -ForegroundColor DarkGray
+        continue
+    }
+    Install-File $rowSrc $destPath
 }
-
-# 1. Antigravity
-if ($Harness -eq "all" -or $Harness -eq "antigravity") {
-    Write-Host "`nConfiguring Google Antigravity..." -ForegroundColor Cyan
-    $dest = if ($Target -eq "global") { Join-Path $userHome ".gemini\GEMINI.md" } else { ".\GEMINI.md" }
-    $src = if ($Lite) { "adapters\antigravity\GEMINI.lite.md" } else { "adapters\antigravity\GEMINI.md" }
-    Install-File $src $dest
-    if ($Lite) {
-        $destLite = if ($Target -eq "global") { Join-Path $userHome ".gemini\GEMINI.lite.md" } else { ".\GEMINI.lite.md" }
-        Install-File "adapters\antigravity\GEMINI.lite.md" $destLite
-    }
-    Install-File "adapters\antigravity\.antigravity-plugin\plugin.json" (Join-Path $baseDir ".antigravity-plugin\plugin.json")
-    if ($Target -eq "global") {
-        $globalPluginDir = Join-Path $userHome ".gemini\config\plugins\qed"
-        Install-File "plugins\qed\plugin.json" (Join-Path $globalPluginDir "plugin.json")
-        Install-File "plugins\qed\hooks\hooks.json" (Join-Path $globalPluginDir "hooks\hooks.json")
-        Install-File "plugins\qed\hooks\run-hook.cmd" (Join-Path $globalPluginDir "hooks\run-hook.cmd")
-        Install-File "plugins\qed\hooks\session-start" (Join-Path $globalPluginDir "hooks\session-start")
-        Install-File "plugins\qed\skills\using-qed\SKILL.md" (Join-Path $globalPluginDir "skills\using-qed\SKILL.md")
-        Install-File "plugins\qed\skills\qed-reconnaissance\SKILL.md" (Join-Path $globalPluginDir "skills\qed-reconnaissance\SKILL.md")
-    }
-}
-
-# 2. Gemini CLI
-if ($Harness -eq "all" -or $Harness -eq "gemini" -or $Harness -eq "gemini-cli") {
-    Write-Host "`nConfiguring Gemini CLI..." -ForegroundColor Cyan
-    $dest = if ($Target -eq "global") { Join-Path $userHome ".gemini\GEMINI.md" } else { ".\GEMINI.md" }
-    $src = if ($Lite) { "adapters\gemini\GEMINI.lite.md" } else { "adapters\gemini\GEMINI.md" }
-    Install-File $src $dest
-    if ($Lite) {
-        $destLite = if ($Target -eq "global") { Join-Path $userHome ".gemini\GEMINI.lite.md" } else { ".\GEMINI.lite.md" }
-        Install-File "adapters\gemini\GEMINI.lite.md" $destLite
-    }
-    $extDest = if ($Target -eq "global") { Join-Path $userHome ".gemini\gemini-extension.json" } else { ".\gemini-extension.json" }
-    Install-File "adapters\gemini\gemini-extension.json" $extDest
-}
-
-# 3. Cursor
-if ($Harness -eq "all" -or $Harness -eq "cursor") {
-    Write-Host "`nConfiguring Cursor (Legacy & Modern MDC Rules)..." -ForegroundColor Cyan
-    $mainSrc = if ($Lite) { "adapters\cursor\.cursorrules.lite" } else { "adapters\cursor\.cursorrules" }
-    Install-File $mainSrc (Join-Path $baseDir ".cursorrules")
-    if ($Lite) {
-        Install-File "adapters\cursor\.cursorrules.lite" (Join-Path $baseDir ".cursorrules.lite")
-    }
-    Install-File "adapters\cursor\.cursor-plugin\plugin.json" (Join-Path $baseDir ".cursor-plugin\plugin.json")
-    
-    if ($Lite) {
-        # Token-optimized Lite mode: install only the lightweight constitution rule
-        Install-File "adapters\cursor\.cursor\rules\00-constitution.lite.mdc" (Join-Path $baseDir ".cursor\rules\00-constitution.mdc")
-    } else {
-        $cursorRules = @(
-            "00-constitution.mdc",
-            "01-blast-radius.mdc",
-            "02-anti-duplication.mdc",
-            "03-tdd-discipline.mdc",
-            "04-three-am-readability.mdc",
-            "05-verification-gate.mdc",
-            "06-documentation-and-visuals.mdc",
-            "07-context-economics.mdc"
-        )
-        foreach ($rule in $cursorRules) {
-            Install-File "adapters\cursor\.cursor\rules\$rule" (Join-Path $baseDir ".cursor\rules\$rule")
-        }
-    }
-}
-
-# 4. Claude Code
-if ($Harness -eq "all" -or $Harness -eq "claude" -or $Harness -eq "claude-code") {
-    Write-Host "`nConfiguring Claude Code (CLAUDE.md, Skills & Slash Commands)..." -ForegroundColor Cyan
-    $claudeRoot = if ($Target -eq "global") { Join-Path $userHome ".claude" } else { "." }
-    $claudeMdDest = if ($Target -eq "global") { Join-Path $claudeRoot "CLAUDE.md" } else { ".\CLAUDE.md" }
-    $mainSrc = if ($Lite) { "adapters\claude-code\CLAUDE.lite.md" } else { "adapters\claude-code\CLAUDE.md" }
-    Install-File $mainSrc $claudeMdDest
-    if ($Lite) {
-        $claudeMdLiteDest = if ($Target -eq "global") { Join-Path $claudeRoot "CLAUDE.lite.md" } else { ".\CLAUDE.lite.md" }
-        Install-File "adapters\claude-code\CLAUDE.lite.md" $claudeMdLiteDest
-    }
-    Install-File "adapters\claude-code\.claude-plugin\plugin.json" (Join-Path $baseDir ".claude-plugin\plugin.json")
-    if (!$Lite) {
-        Install-File "adapters\claude-code\.claude-plugin\marketplace.json" (Join-Path $baseDir ".claude-plugin\marketplace.json")
-        
-        # Skills
-        $claudeSkills = @("qed-verify", "qed-review", "qed-blast-radius", "qed-boost")
-        foreach ($skill in $claudeSkills) {
-            $destPath = if ($Target -eq "global") {
-                Join-Path $claudeRoot "skills\$skill\SKILL.md"
-            } else {
-                ".\.claude\skills\$skill\SKILL.md"
-            }
-            Install-File "adapters\claude-code\.claude\skills\$skill\SKILL.md" $destPath
-            if ($Target -ne "global") {
-                Install-File "adapters\claude-code\skills\$skill\SKILL.md" ".\skills\$skill\SKILL.md"
-            }
-        }
-
-        # Slash commands
-        $claudeCommands = @("qed-verify.md", "qed-review.md", "qed-blast-radius.md", "qed-boost.md", "boost.md")
-        foreach ($cmd in $claudeCommands) {
-            $destPath = if ($Target -eq "global") {
-                Join-Path $claudeRoot "commands\$cmd"
-            } else {
-                ".\.claude\commands\$cmd"
-            }
-            Install-File "adapters\claude-code\.claude\commands\$cmd" $destPath
-        }
-    }
-}
-
-# 5. Cline
-if ($Harness -eq "all" -or $Harness -eq "cline") {
-    Write-Host "`nConfiguring Cline..." -ForegroundColor Cyan
-    $mainSrc = if ($Lite) { "adapters\cline\.clinerules.lite" } else { "adapters\cline\.clinerules" }
-    Install-File $mainSrc (Join-Path $baseDir ".clinerules")
-    if ($Lite) {
-        Install-File "adapters\cline\.clinerules.lite" (Join-Path $baseDir ".clinerules.lite")
-    }
-}
-
-# 6. Roo Code
-if ($Harness -eq "all" -or $Harness -eq "roo" -or $Harness -eq "roo-code") {
-    Write-Host "`nConfiguring Roo Code (Architect, TDD Engineer & Reviewer modes)..." -ForegroundColor Cyan
-    $mainSrc = if ($Lite) { "adapters\roo-code\.clinerules.lite" } else { "adapters\roo-code\.clinerules" }
-    $mainModes = if ($Lite) { "adapters\roo-code\.roomodes.lite" } else { "adapters\roo-code\.roomodes" }
-    Install-File $mainSrc (Join-Path $baseDir ".clinerules")
-    Install-File $mainModes (Join-Path $baseDir ".roomodes")
-    if ($Lite) {
-        Install-File "adapters\roo-code\.clinerules.lite" (Join-Path $baseDir ".clinerules.lite")
-        Install-File "adapters\roo-code\.roomodes.lite" (Join-Path $baseDir ".roomodes.lite")
-    }
-}
-
-# 7. Windsurf
-if ($Harness -eq "all" -or $Harness -eq "windsurf") {
-    Write-Host "`nConfiguring Windsurf Cascade (Rules & Workflows)..." -ForegroundColor Cyan
-    $mainSrc = if ($Lite) { "adapters\windsurf\.windsurfrules.lite" } else { "adapters\windsurf\.windsurfrules" }
-    Install-File $mainSrc (Join-Path $baseDir ".windsurfrules")
-    if ($Lite) {
-        Install-File "adapters\windsurf\.windsurfrules.lite" (Join-Path $baseDir ".windsurfrules.lite")
-    } else {
-        $windsurfWorkflows = @(
-            "qed-spec-and-blast-radius.md",
-            "qed-tdd-cycle.md",
-            "qed-verification-gate.md",
-            "qed-boost.md"
-        )
-        foreach ($wf in $windsurfWorkflows) {
-            Install-File "adapters\windsurf\.windsurf\workflows\$wf" (Join-Path $baseDir ".windsurf\workflows\$wf")
-        }
-    }
-}
-
-# 8. Aider
-if ($Harness -eq "all" -or $Harness -eq "aider") {
-    Write-Host "`nConfiguring Aider..." -ForegroundColor Cyan
-    Install-File "adapters\aider\.aider.conf.yml" (Join-Path $baseDir ".aider.conf.yml")
-    $mainSrc = if ($Lite) { "adapters\aider\.aider.conventions.lite.md" } else { "adapters\aider\.aider.conventions.md" }
-    Install-File $mainSrc (Join-Path $baseDir ".aider.conventions.md")
-    if ($Lite) {
-        Install-File "adapters\aider\.aider.conventions.lite.md" (Join-Path $baseDir ".aider.conventions.lite.md")
-    }
-}
-
-# 9. GitHub Copilot
-if ($Harness -eq "all" -or $Harness -eq "copilot" -or $Harness -eq "github-copilot") {
-    Write-Host "`nConfiguring GitHub Copilot (Instructions & Prompt Files)..." -ForegroundColor Cyan
-    $mainSrc = if ($Lite) { "adapters\copilot\.github\copilot-instructions.lite.md" } else { "adapters\copilot\.github\copilot-instructions.md" }
-    Install-File $mainSrc (Join-Path $baseDir ".github\copilot-instructions.md")
-    if ($Lite) {
-        Install-File "adapters\copilot\.github\copilot-instructions.lite.md" (Join-Path $baseDir ".github\copilot-instructions.lite.md")
-    } else {
-        $copilotPrompts = @(
-            "qed-spec.prompt.md",
-            "qed-tdd.prompt.md",
-            "qed-verify.prompt.md",
-            "qed-boost.prompt.md"
-        )
-        foreach ($pr in $copilotPrompts) {
-            Install-File "adapters\copilot\.github\prompts\$pr" (Join-Path $baseDir ".github\prompts\$pr")
-        }
-    }
-}
-
-
-# 10. OpenCode
-if ($Harness -eq "all" -or $Harness -eq "opencode") {
-    Write-Host "`nConfiguring OpenCode..." -ForegroundColor Cyan
-    $rulesSrc = if ($Lite) { "adapters\opencode\.opencoderules.lite" } else { "adapters\opencode\.opencoderules" }
-    $mdSrc = if ($Lite) { "adapters\opencode\OPENCODE.lite.md" } else { "adapters\opencode\OPENCODE.md" }
-    if ($Target -eq "global") {
-        Install-File $rulesSrc (Join-Path $userHome ".opencoderules")
-        Install-File "adapters\opencode\opencode.json" (Join-Path $userHome ".opencode\opencode.json")
-        Install-File $mdSrc (Join-Path $userHome ".opencode\OPENCODE.md")
-        Install-File "adapters\opencode\.opencode\plugins\qed.js" (Join-Path $userHome ".opencode\plugins\qed.js")
-        if ($Lite) {
-            Install-File "adapters\opencode\.opencoderules.lite" (Join-Path $userHome ".opencoderules.lite")
-            Install-File "adapters\opencode\OPENCODE.lite.md" (Join-Path $userHome ".opencode\OPENCODE.lite.md")
-        }
-    } else {
-        Install-File "adapters\opencode\opencode.json" ".\opencode.json"
-        Install-File $rulesSrc ".\.opencoderules"
-        Install-File $mdSrc ".\OPENCODE.md"
-        Install-File "adapters\opencode\.opencode\plugins\qed.js" ".\.opencode\plugins\qed.js"
-        Install-File "adapters\opencode\index.js" ".\index.js"
-        if ($Lite) {
-            Install-File "adapters\opencode\.opencoderules.lite" ".\.opencoderules.lite"
-            Install-File "adapters\opencode\OPENCODE.lite.md" ".\OPENCODE.lite.md"
-        }
-    }
-}
-
-# 11. DeepSeek Harness (dsh) & Continue.dev
-if ($Harness -eq "all" -or $Harness -eq "deepseek" -or $Harness -eq "dsh" -or $Harness -eq "deepseek-harness") {
-    Write-Host "`nConfiguring DeepSeek Harness (dsh) & Continue.dev..." -ForegroundColor Cyan
-    $mdSrc = if ($Lite) { "adapters\deepseek\DEEPSEEK.lite.md" } else { "adapters\deepseek\DEEPSEEK.md" }
-    $rulesSrc = if ($Lite) { "adapters\deepseek\.deepseekrules.lite" } else { "adapters\deepseek\.deepseekrules" }
-    if ($Target -eq "global") {
-        Install-File $mdSrc (Join-Path $userHome ".deepseek\DEEPSEEK.md")
-        Install-File $rulesSrc (Join-Path $userHome ".deepseekrules")
-        Install-File "adapters\deepseek\.dsh\config.json" (Join-Path $userHome ".dsh\config.json")
-        Install-File "adapters\deepseek\.continue\config.json" (Join-Path $userHome ".continue\config.json")
-        if ($Lite) {
-            Install-File "adapters\deepseek\DEEPSEEK.lite.md" (Join-Path $userHome ".deepseek\DEEPSEEK.lite.md")
-            Install-File "adapters\deepseek\.deepseekrules.lite" (Join-Path $userHome ".deepseekrules.lite")
-        } else {
-            Install-File "adapters\deepseek\.continue\prompts\qed-spec.prompt" (Join-Path $userHome ".continue\prompts\qed-spec.prompt")
-            Install-File "adapters\deepseek\.continue\prompts\qed-verify.prompt" (Join-Path $userHome ".continue\prompts\qed-verify.prompt")
-            Install-File "adapters\deepseek\.continue\prompts\qed-boost.prompt" (Join-Path $userHome ".continue\prompts\qed-boost.prompt")
-        }
-    } else {
-        Install-File $mdSrc ".\DEEPSEEK.md"
-        Install-File $rulesSrc ".\.deepseekrules"
-        Install-File "adapters\deepseek\.dsh\config.json" ".\.dsh\config.json"
-        Install-File "adapters\deepseek\.continue\config.json" ".\.continue\config.json"
-        if ($Lite) {
-            Install-File "adapters\deepseek\DEEPSEEK.lite.md" ".\DEEPSEEK.lite.md"
-            Install-File "adapters\deepseek\.deepseekrules.lite" ".\.deepseekrules.lite"
-        } else {
-            Install-File "adapters\deepseek\.continue\prompts\qed-spec.prompt" ".\.continue\prompts\qed-spec.prompt"
-            Install-File "adapters\deepseek\.continue\prompts\qed-verify.prompt" ".\.continue\prompts\qed-verify.prompt"
-            Install-File "adapters\deepseek\.continue\prompts\qed-boost.prompt" ".\.continue\prompts\qed-boost.prompt"
-        }
-    }
-}
-
-# 12. OpenAI Codex (App & CLI)
-if ($Harness -eq "all" -or $Harness -eq "codex" -or $Harness -eq "codex-cli" -or $Harness -eq "codex-app") {
-    Write-Host "`nConfiguring OpenAI Codex (App & CLI)..." -ForegroundColor Cyan
-    Install-File "adapters\codex\.codex-plugin\plugin.json" (Join-Path $baseDir ".codex-plugin\plugin.json")
-    $mdSrc = if ($Lite) { "adapters\codex\CODEX.lite.md" } else { "adapters\codex\CODEX.md" }
-    $agentsSrc = if ($Lite) { "adapters\codex\AGENTS.lite.md" } else { "adapters\codex\AGENTS.md" }
-    if ($Target -eq "global") {
-        Install-File $mdSrc (Join-Path $userHome ".codex\CODEX.md")
-        Install-File $agentsSrc (Join-Path $userHome ".agents\AGENTS.md")
-        if ($Lite) {
-            Install-File "adapters\codex\CODEX.lite.md" (Join-Path $userHome ".codex\CODEX.lite.md")
-            Install-File "adapters\codex\AGENTS.lite.md" (Join-Path $userHome ".agents\AGENTS.lite.md")
-        }
-    } else {
-        Install-File $mdSrc ".\CODEX.md"
-        Install-File $agentsSrc ".\AGENTS.md"
-        if ($Lite) {
-            Install-File "adapters\codex\CODEX.lite.md" ".\CODEX.lite.md"
-            Install-File "adapters\codex\AGENTS.lite.md" ".\AGENTS.lite.md"
-        }
-    }
-}
-
-# 13. Kimi Code
-if ($Harness -eq "all" -or $Harness -eq "kimi" -or $Harness -eq "kimi-code") {
-    Write-Host "`nConfiguring Kimi Code..." -ForegroundColor Cyan
-    Install-File "adapters\kimi\.kimi-plugin\plugin.json" (Join-Path $baseDir ".kimi-plugin\plugin.json")
-    $mdSrc = if ($Lite) { "adapters\kimi\KIMI.lite.md" } else { "adapters\kimi\KIMI.md" }
-    if ($Target -eq "global") {
-        Install-File $mdSrc (Join-Path $userHome ".kimi\KIMI.md")
-        if ($Lite) {
-            Install-File "adapters\kimi\KIMI.lite.md" (Join-Path $userHome ".kimi\KIMI.lite.md")
-        }
-    } else {
-        Install-File $mdSrc ".\KIMI.md"
-        if ($Lite) {
-            Install-File "adapters\kimi\KIMI.lite.md" ".\KIMI.lite.md"
-        }
-    }
-}
-
-# 14. Pi Coding Agent
-if ($Harness -eq "all" -or $Harness -eq "pi") {
-    Write-Host "`nConfiguring Pi..." -ForegroundColor Cyan
-    Install-File "adapters\pi\.pi\extensions\qed.ts" (Join-Path $baseDir ".pi\extensions\qed.ts")
-    $mdSrc = if ($Lite) { "adapters\pi\PI.lite.md" } else { "adapters\pi\PI.md" }
-    if ($Target -eq "global") {
-        Install-File $mdSrc (Join-Path $userHome ".pi\PI.md")
-        Install-File "adapters\pi\package.json" (Join-Path $userHome ".pi\package.json")
-        if ($Lite) {
-            Install-File "adapters\pi\PI.lite.md" (Join-Path $userHome ".pi\PI.lite.md")
-        }
-    } else {
-        Install-File $mdSrc ".\PI.md"
-        Install-File "adapters\pi\package.json" ".\package.json"
-        if ($Lite) {
-            Install-File "adapters\pi\PI.lite.md" ".\PI.lite.md"
-        }
-    }
-}
-
-# 15. Hermes Agent
-if ($Harness -eq "all" -or $Harness -eq "hermes" -or $Harness -eq "hermes-agent") {
-    Write-Host "`nConfiguring Hermes Agent..." -ForegroundColor Cyan
-    Install-File "adapters\hermes\.hermes-plugin\plugin.yaml" (Join-Path $baseDir ".hermes-plugin\plugin.yaml")
-    Install-File "adapters\hermes\.hermes-plugin\__init__.py" (Join-Path $baseDir ".hermes-plugin\__init__.py")
-    $mdSrc = if ($Lite) { "adapters\hermes\HERMES.lite.md" } else { "adapters\hermes\HERMES.md" }
-    if ($Target -eq "global") {
-        Install-File $mdSrc (Join-Path $userHome ".hermes\HERMES.md")
-        if ($Lite) {
-            Install-File "adapters\hermes\HERMES.lite.md" (Join-Path $userHome ".hermes\HERMES.lite.md")
-        }
-    } else {
-        Install-File $mdSrc ".\HERMES.md"
-        if ($Lite) {
-            Install-File "adapters\hermes\HERMES.lite.md" ".\HERMES.lite.md"
-        }
-    }
-}
-
-# 16. Muse
-if ($Harness -eq "all" -or $Harness -eq "muse") {
-    Write-Host "`nConfiguring Muse..." -ForegroundColor Cyan
-    Install-File "adapters\muse\.muse-plugin\plugin.json" (Join-Path $baseDir ".muse-plugin\plugin.json")
-    Install-File "adapters\muse\.muse-plugin\marketplace.json" (Join-Path $baseDir ".muse-plugin\marketplace.json")
-    $mdSrc = if ($Lite) { "adapters\muse\MUSE.lite.md" } else { "adapters\muse\MUSE.md" }
-    if ($Target -eq "global") {
-        Install-File $mdSrc (Join-Path $userHome ".muse\MUSE.md")
-        if ($Lite) {
-            Install-File "adapters\muse\MUSE.lite.md" (Join-Path $userHome ".muse\MUSE.lite.md")
-        }
-    } else {
-        Install-File $mdSrc ".\MUSE.md"
-        if ($Lite) {
-            Install-File "adapters\muse\MUSE.lite.md" ".\MUSE.lite.md"
-        }
-    }
-}
-
-# 17. Devin CLI
-if ($Harness -eq "all" -or $Harness -eq "devin" -or $Harness -eq "devin-cli") {
-    Write-Host "`nConfiguring Devin CLI..." -ForegroundColor Cyan
-    Install-File "adapters\devin\.devin-plugin\plugin.json" (Join-Path $baseDir ".devin-plugin\plugin.json")
-    Install-File "adapters\devin\.devin\config.json" (Join-Path $baseDir ".devin\config.json")
-    $mdSrc = if ($Lite) { "adapters\devin\DEVIN.lite.md" } else { "adapters\devin\DEVIN.md" }
-    if ($Target -eq "global") {
-        Install-File $mdSrc (Join-Path $userHome ".devin\DEVIN.md")
-        if ($Lite) {
-            Install-File "adapters\devin\DEVIN.lite.md" (Join-Path $userHome ".devin\DEVIN.lite.md")
-        }
-    } else {
-        Install-File $mdSrc ".\DEVIN.md"
-        if ($Lite) {
-            Install-File "adapters\devin\DEVIN.lite.md" ".\DEVIN.lite.md"
-        }
-    }
-}
-
-# 18. Factory Droid
-if ($Harness -eq "all" -or $Harness -eq "droid" -or $Harness -eq "factory-droid") {
-    Write-Host "`nConfiguring Factory Droid..." -ForegroundColor Cyan
-    Install-File "adapters\droid\.agents\plugins\marketplace.json" (Join-Path $baseDir ".agents\plugins\marketplace.json")
-    Install-File "adapters\droid\.droid\config.json" (Join-Path $baseDir ".droid\config.json")
-    $mdSrc = if ($Lite) { "adapters\droid\DROID.lite.md" } else { "adapters\droid\DROID.md" }
-    if ($Target -eq "global") {
-        Install-File $mdSrc (Join-Path $userHome ".droid\DROID.md")
-        if ($Lite) {
-            Install-File "adapters\droid\DROID.lite.md" (Join-Path $userHome ".droid\DROID.lite.md")
-        }
-    } else {
-        Install-File $mdSrc ".\DROID.md"
-        if ($Lite) {
-            Install-File "adapters\droid\DROID.lite.md" ".\DROID.lite.md"
-        }
-    }
-}
-
-# 19. Grok Build CLI
-if ($Harness -eq "all" -or $Harness -eq "grok" -or $Harness -eq "grok-build") {
-    Write-Host "`nConfiguring Grok Build CLI..." -ForegroundColor Cyan
-    Install-File "adapters\grok\.grok-plugin\plugin.json" (Join-Path $baseDir ".grok-plugin\plugin.json")
-    Install-File "adapters\grok\.grok\config.json" (Join-Path $baseDir ".grok\config.json")
-    $mdSrc = if ($Lite) { "adapters\grok\GROK.lite.md" } else { "adapters\grok\GROK.md" }
-    if ($Target -eq "global") {
-        Install-File $mdSrc (Join-Path $userHome ".grok\GROK.md")
-        if ($Lite) {
-            Install-File "adapters\grok\GROK.lite.md" (Join-Path $userHome ".grok\GROK.lite.md")
-        }
-    } else {
-        Install-File $mdSrc ".\GROK.md"
-        if ($Lite) {
-            Install-File "adapters\grok\GROK.lite.md" ".\GROK.lite.md"
-        }
-    }
-}
-
-# 20. Qwen Code
-if ($Harness -eq "all" -or $Harness -eq "qwen" -or $Harness -eq "qwen-code") {
-    Write-Host "`nConfiguring Qwen Code..." -ForegroundColor Cyan
-    $rulesSrc = if ($Lite) { "adapters\qwen\.qwenrules.lite" } else { "adapters\qwen\.qwenrules" }
-    $mdSrc = if ($Lite) { "adapters\qwen\QWEN.lite.md" } else { "adapters\qwen\QWEN.md" }
-    Install-File $rulesSrc (Join-Path $baseDir ".qwenrules")
-    Install-File "adapters\qwen\.qwen\config.json" (Join-Path $baseDir ".qwen\config.json")
-    if ($Lite) {
-        Install-File "adapters\qwen\.qwenrules.lite" (Join-Path $baseDir ".qwenrules.lite")
-    }
-    if ($Target -eq "global") {
-        Install-File $mdSrc (Join-Path $userHome ".qwen\QWEN.md")
-        if ($Lite) {
-            Install-File "adapters\qwen\QWEN.lite.md" (Join-Path $userHome ".qwen\QWEN.lite.md")
-        }
-    } else {
-        Install-File $mdSrc ".\QWEN.md"
-        if ($Lite) {
-            Install-File "adapters\qwen\QWEN.lite.md" ".\QWEN.lite.md"
-        }
-    }
-}
-
 
 Write-Host "`n==========================================================" -ForegroundColor Cyan
 if ($script:failedCount -eq 0 -and $script:installedCount -gt 0) {

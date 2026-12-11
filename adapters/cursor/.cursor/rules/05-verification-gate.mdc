@@ -1,7 +1,7 @@
 ---
 description: Q.E.D. Verification Gate - Final check before claiming task completion
-globs: "*"
-alwaysApply: true
+globs: "**/*.{test,spec}.*, **/tests/**, **/*_test.go, **/test_*.py"
+alwaysApply: false
 ---
 
 # Q.E.D. Verification Gate & Completion Protocol

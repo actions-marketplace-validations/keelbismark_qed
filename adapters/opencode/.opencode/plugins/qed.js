@@ -1,5 +1,10 @@
-// Q.E.D. High-Assurance Engineering Standard plugin for OpenCode
-// Supports both OpenCode V1 and OpenCode V2 lifecycle hooks.
+// Source template for adapters/opencode/.opencode/plugins/qed.js
+// Supports both OpenCode V1 and V2 lifecycle hooks.
+
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
 
 const QED_MARKER = "<EXTREMELY_IMPORTANT>\n# Q.E.D. High-Assurance Engineering Standard Active";
 
@@ -37,49 +42,107 @@ OpenCode Tool Mapping:
 function injectBootstrapIntoMessages(messages) {
   if (!messages || !Array.isArray(messages)) return messages;
 
-  const alreadyInjected = messages.some((m) => {
-    const text = typeof m.content === "string"
-      ? m.content
-      : Array.isArray(m.parts)
-        ? m.parts.map((p) => p.text).join("")
-        : Array.isArray(m.content)
-          ? m.content.map((p) => p.text).join("")
+  const alreadyInjected = messages.some((message) => {
+    const text = typeof message.content === "string"
+      ? message.content
+      : Array.isArray(message.parts)
+        ? message.parts.map((part) => part.text).join("")
+        : Array.isArray(message.content)
+          ? message.content.map((part) => part.text).join("")
           : "";
     return text.includes("Q.E.D. High-Assurance Engineering Standard Active");
   });
 
   if (alreadyInjected) return messages;
 
-  const userMessage = {
+  return [{
     role: "user",
     content: [{ type: "text", text: QED_BOOTSTRAP }],
-  };
+  }, ...messages];
+}
 
-  return [userMessage, ...messages];
+function runtimeCheckScript() {
+  const candidates = [
+    path.join(process.cwd(), ".qed", "runtime-check.cjs"),
+    path.join(os.homedir(), ".qed", "runtime-check.cjs"),
+  ];
+  return candidates.find((candidate) => {
+    try {
+      return fs.statSync(candidate).isFile();
+    } catch (error) {
+      if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
+      throw error;
+    }
+  });
+}
+
+function runRuntimeCheck(event) {
+  const script = runtimeCheckScript();
+  if (!script) return null;
+
+  // Keep the host process cwd unchanged; runtime-check uses it as the project root.
+  return spawnSync(process.execPath, [script, JSON.stringify(event)], {
+    encoding: "utf8",
+    windowsHide: true,
+  });
+}
+
+function asToolOutput(result) {
+  if (!result || typeof result !== "object") return null;
+  const output = [result.stdout, result.stderr].filter((text) => typeof text === "string" && text.trim());
+  return output.length ? output.join("\n") : null;
+}
+
+function addCheckOutput(event, output) {
+  if (!output || !event || event.status !== "completed") return;
+  const result = event.result;
+  if (!result || typeof result !== "object" || !Array.isArray(result.content)) return;
+  event.result = {
+    ...result,
+    content: [...result.content, { type: "text", text: `Q.E.D. runtime check:\n${output}` }],
+  };
+}
+
+async function runPostToolCheck(toolName, toolInput) {
+  if (typeof toolName !== "string" || !/(edit|write|patch)/i.test(toolName) || !toolInput) return null;
+
+  try {
+    const check = runRuntimeCheck({
+      hook_event_name: "PostToolUse",
+      tool_name: toolName,
+      tool_input: toolInput,
+    });
+    if (!check || check.error || check.status === 0) return null;
+    return asToolOutput(check) || "A Q.E.D. runtime check reported a problem.";
+  } catch (error) {
+    console.warn(`Q.E.D. post-edit check skipped: ${error.message}`);
+    return null;
+  }
 }
 
 // V1 plugin export
 export function SuperpowersPlugin() {
   return {
     "experimental.chat.messages.transform": async (_context, event) => {
-      if (event && event.messages) {
-        event.messages = injectBootstrapIntoMessages(event.messages);
-      }
+      if (event && event.messages) event.messages = injectBootstrapIntoMessages(event.messages);
       return event;
+    },
+    "tool.execute.after": async (input, output) => {
+      const message = await runPostToolCheck(input && input.tool, input && input.args);
+      if (message && output && typeof output.output === "string") {
+        output.output += `\nQ.E.D. runtime check:\n${message}`;
+      }
     },
   };
 }
 
 // V2 plugin default export
 export default {
-  name: "qed",
-  setup: async ({ session, skill }) => {
+  id: "qed",
+  setup: async ({ session, skill, tool }) => {
     const handler = async (event) => {
       if (event && event.messages) {
-        return {
-          ...event,
-          messages: injectBootstrapIntoMessages(event.messages),
-        };
+        return { ...event, messages: injectBootstrapIntoMessages(event.messages) };
       }
       return event;
     };
@@ -89,5 +152,37 @@ export default {
       await session.hook("compaction", handler);
       await session.hook("generate", handler);
     }
+
+    if (tool && typeof tool.hook === "function") {
+      await tool.hook("execute.after", async (event) => {
+        if (!event || event.status !== "completed") return;
+        const message = await runPostToolCheck(event.tool, event.input);
+        addCheckOutput(event, message);
+      });
+    }
+
+    // Experimental idle is optional: unsupported registration must not break setup.
+    if (session && typeof session.hook === "function" && typeof session.synthetic === "function") {
+      try {
+        await session.hook("experimental.idle", async (event) => {
+          if (!event || !event.sessionID) return;
+          try {
+            const check = runRuntimeCheck({ hook_event_name: "Stop" });
+            if (!check || check.error || check.status === 0) return;
+            const output = asToolOutput(check);
+            const text = output
+              ? `The Q.E.D. receipt is stale. Verification failed before going idle.\n${output}\nPlease rerun qed verify and address the reported changes.`
+              : "The Q.E.D. receipt is stale. Please rerun qed verify and address any reported changes before finishing.";
+            await session.synthetic({ sessionID: event.sessionID, text });
+          } catch (error) {
+            console.warn(`Q.E.D. idle continuation skipped: ${error.message}`);
+          }
+        });
+      } catch (error) {
+        console.warn(`Q.E.D. experimental idle hook unavailable: ${error.message}`);
+      }
+    }
+
+    void skill;
   },
 };

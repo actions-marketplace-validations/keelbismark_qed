@@ -28,8 +28,14 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
+      - name: Check generated adapter catalog
+        run: node scripts/build-adapters.js --check
+
       - name: Run Q.E.D. Mechanical Verification Gate
         run: node bin/qed-engine.js check
+
+      - name: Run JavaScript and platform tests
+        run: node bin/qed-engine.js test
 
       - name: Verify Official GitHub Action Execution
         uses: ./

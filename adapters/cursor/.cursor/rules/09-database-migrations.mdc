@@ -1,0 +1,11 @@
+---
+description: Q.E.D. database schema and migration safety
+globs: "**/*.sql, **/migrations/**"
+alwaysApply: false
+---
+
+# Database Migrations
+
+- Map readers, writers, and compatibility requirements before changing a schema.
+- Design migrations for the actual deployment and rollback strategy; preserve existing data.
+- Exercise migrations and queries against representative data and verify the resulting schema.

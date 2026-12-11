@@ -1,4 +1,4 @@
-# Ensure shell scripts always retain Unix LF line endings across all platforms
-*.sh text eol=lf
-bin/qed text eol=lf
-bin/qed-engine.js text eol=lf
+* text=auto eol=lf
+*.ps1 text eol=crlf
+# Batch/POSIX-sh polyglot: Unix shells require LF.
+run-hook.cmd text eol=lf
